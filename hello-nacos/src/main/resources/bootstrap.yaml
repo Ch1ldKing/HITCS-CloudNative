@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: hello-nacos
+  cloud:
+    nacos:
+      discovery:
+        server-addr: nacos-headless.default.svc.cluster.local:8848
+      config:
+        server-addr: nacos-headless.default.svc.cluster.local:8848
+        file-extension: yaml
+        name: hello-nacos
