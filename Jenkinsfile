@@ -1,0 +1,78 @@
+pipeline {
+    agent any
+
+    parameters {
+        booleanParam(name: 'Checkout',    defaultValue: true, description: '拉取代码')
+        booleanParam(name: 'Build',       defaultValue: true, description: '编译并打包')
+        booleanParam(name: 'BuildImage',  defaultValue: true, description: '构建镜像')
+        booleanParam(name: 'PushImage',   defaultValue: true, description: '推送镜像')
+        booleanParam(name: 'Deploy',      defaultValue: true, description: '部署到 k8s')
+    }
+
+    environment {
+        GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
+        GIT_CREDENTIALS = 'childking-ssh-key'
+        REGISTRY        = 'registry.cn-hangzhou.aliyuncs.com/your-project'
+        DOCKER_CRED     = 'docker-id'
+        SERVICE_DIR     = 'hello-nacos'
+        IMAGE           = "${REGISTRY}/${SERVICE_DIR}:${env.BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Checkout') {
+            when { expression { params.Checkout } }
+            steps {
+                git branch: 'main', url: GIT_REPO, credentialsId: GIT_CREDENTIALS
+            }
+        }
+
+        stage('Build & Test') {
+            when { expression { params.Build } }
+            steps {
+                dir(SERVICE_DIR) {
+                    sh 'mvn clean package -DskipTests'
+                }
+            }
+        }
+
+        stage('Build Image') {
+            when { expression { params.BuildImage } }
+            steps {
+                dir(SERVICE_DIR) {
+                    echo "Building Docker image ${IMAGE}"
+                    sh "docker build -f Dockerfile -t ${IMAGE} ."
+                }
+            }
+        }
+
+        stage('Push Image') {
+            when { expression { params.PushImage } }
+            steps {
+                withCredentials([usernamePassword(credentialsId: DOCKER_CRED,
+                                                  usernameVariable: 'USR',
+                                                  passwordVariable: 'PSW')]) {
+                    sh "docker login -u $USR -p $PSW ${REGISTRY.split('/')[0]}"
+                    sh "docker push ${IMAGE}"
+                }
+            }
+        }
+
+        stage('Deploy to k8s') {
+            when { expression { params.Deploy } }
+            steps {
+                dir('k8s') {
+                    sh "kubectl set image deployment/${SERVICE_DIR} ${SERVICE_DIR}=${IMAGE} -n default"
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "✅ ${SERVICE_DIR} 构建 & 部署成功: ${IMAGE}"
+        }
+        failure {
+            echo "❌ 流水线执行失败，请检查日志"
+        }
+    }
+}
