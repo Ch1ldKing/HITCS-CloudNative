@@ -12,7 +12,6 @@ pipeline {
 
     tools {
         maven 'maven3.6.3'
-        jdk   'JDK8'
     }
 
     environment {
