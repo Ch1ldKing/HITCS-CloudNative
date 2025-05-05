@@ -87,6 +87,8 @@ pipeline {
                         set -e
                         echo "$PSW" | docker login ${REGISTRY_HOST} -u "$USR" --password-stdin
                         docker push ${IMAGE}
+                        docker tag  ${IMAGE} ${REGISTRY_HOST}/${NAMESPACE}/${REPO}:latest
+                        docker push ${REGISTRY_HOST}/${NAMESPACE}/${REPO}:latest
                     '''
                 }
             }
