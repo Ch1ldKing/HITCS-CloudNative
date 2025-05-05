@@ -12,7 +12,9 @@ pipeline {
         booleanParam(name: 'Deploy',      defaultValue: true, description: '部署到 k8s')
     }
 
-
+    tool{
+        jdk 'jdk17'
+    }
     environment {
         GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
         GIT_CREDENTIALS = 'childking-ssh-key'
@@ -54,6 +56,7 @@ pipeline {
             steps {
                 dir(SERVICE_DIR) {
                     sh 'java -version'
+                    sh 'javac -version'
                     sh 'mvn clean package -DskipTests'
                 }
             }
