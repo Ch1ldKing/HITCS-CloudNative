@@ -15,6 +15,7 @@ pipeline {
     tools {
         jdk 'jdk17'
     }
+
     environment {
         GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
         GIT_CREDENTIALS = 'childking-ssh-key'
