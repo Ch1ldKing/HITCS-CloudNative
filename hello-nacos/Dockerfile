@@ -1,4 +1,4 @@
-FROM maven:3.8.6-openjdk-11 AS builder
+FROM maven:3.8.5-openjdk-17 AS builder
 WORKDIR /workspace
 
 # 1) 复制整个项目根（包括父 POM + 子模块目录）
@@ -11,7 +11,7 @@ RUN mvn -B dependency:go-offline -pl hello-nacos -am
 # 3) 打包
 RUN mvn -B clean package -pl hello-nacos -am -DskipTests
 
-FROM openjdk:11-jre-slim
+FROM openjdk:17-jre-slim
 WORKDIR /app
 COPY --from=builder /workspace/hello-nacos/target/hello-nacos-*.jar ./app.jar
 ENTRYPOINT ["java","-jar","app.jar"]
