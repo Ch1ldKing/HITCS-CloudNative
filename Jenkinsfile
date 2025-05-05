@@ -28,6 +28,16 @@ pipeline {
         stage ('Initialize') {
             steps {
                 sh '''
+                  echo "=== Current working directory ==="
+                  pwd
+
+                  echo
+                  echo "=== Check for Maven installation directory ==="
+                  if [ -d "/usr/lib/apache-maven-3.6.3" ]; then
+                    echo "/usr/lib/apache-maven-3.6.3 exists ✅"
+                  else
+                    echo "/usr/lib/apache-maven-3.6.3 does NOT exist ❌"
+                  fi
                     echo "PATH = ${PATH}"
                     echo "M2_HOME = ${M2_HOME}"
                 '''
