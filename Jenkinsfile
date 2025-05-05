@@ -2,11 +2,17 @@ pipeline {
     agent any
 
     parameters {
+        booleanParam(name: 'Initial',     defaultValue: true, description: '初始化')
         booleanParam(name: 'Checkout',    defaultValue: true, description: '拉取代码')
         booleanParam(name: 'Build',       defaultValue: true, description: '编译并打包')
         booleanParam(name: 'BuildImage',  defaultValue: true, description: '构建镜像')
         booleanParam(name: 'PushImage',   defaultValue: true, description: '推送镜像')
         booleanParam(name: 'Deploy',      defaultValue: true, description: '部署到 k8s')
+    }
+
+    tools {
+        maven 'maven3.6.3'
+        jdk   'JDK8'
     }
 
     environment {
@@ -19,6 +25,15 @@ pipeline {
     }
 
     stages {
+        stage ('Initialize') {
+            steps {
+                sh '''
+                    echo "PATH = ${PATH}"
+                    echo "M2_HOME = ${M2_HOME}"
+                '''
+            }
+        }
+
         stage('Checkout') {
             when { expression { params.Checkout } }
             steps {
