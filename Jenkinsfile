@@ -53,6 +53,7 @@ pipeline {
             when { expression { params.Build } }
             steps {
                 dir(SERVICE_DIR) {
+                    sh 'java -version'
                     sh 'mvn clean package -DskipTests'
                 }
             }
