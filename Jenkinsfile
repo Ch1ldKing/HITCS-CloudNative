@@ -1,5 +1,10 @@
 pipeline {
-    agent any
+    agent {
+        kubernetes {
+          // 给这个 Pod Template 起个标签，后面 agent 会用到
+          label 'jenkins-jenkins-agent'
+        }
+    }
 
     parameters {
         booleanParam(name: 'Initial',     defaultValue: true, description: '初始化')
