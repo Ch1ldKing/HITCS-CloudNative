@@ -1,17 +1,24 @@
+# ---------- 第一阶段：构建 ------------------------------------------------
 FROM maven:3.8.5-openjdk-17 AS builder
 WORKDIR /workspace
 
-# 1) 复制整个项目根（包括父 POM + 子模块目录）
+# ① 只拷贝父/子 POM，保证依赖层缓存
 COPY pom.xml ./
+COPY hello-nacos/pom.xml ./hello-nacos/pom.xml
+
+# ② 下载依赖（如果 POM 不变，这一层永远复用 ✅）
+RUN mvn -B -pl hello-nacos -am dependency:go-offline
+
+# ③ 再拷贝源码；只有源码变才会重新编译
 COPY hello-nacos ./hello-nacos
 
-# 2) 离线下载依赖（包括父 POM 管理的版本）
-RUN mvn -B dependency:go-offline -pl hello-nacos -am
+# ④ 编译打包
+RUN mvn -B -pl hello-nacos -am clean package -DskipTests
 
-# 3) 打包
-RUN mvn -B clean package -pl hello-nacos -am -DskipTests
-
-FROM openjdk:17.0.2-jdk-slim
+# ---------- 第二阶段：运行 ------------------------------------------------
+FROM openjdk:17-jre-slim
+# 体积更小，保持 JDK17 即可
 WORKDIR /app
-COPY --from=builder /workspace/hello-nacos/target/hello-nacos-*.jar ./app.jar
+
+COPY --from=builder /workspace/hello-nacos/target/hello-nacos-*.jar app.jar
 ENTRYPOINT ["java","-jar","app.jar"]
