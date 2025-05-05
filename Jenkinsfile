@@ -19,10 +19,12 @@ pipeline {
     environment {
         GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
         GIT_CREDENTIALS = 'childking-ssh-key'
-        REGISTRY        = 'crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com/servicecomp/servicecomp-image'
         DOCKER_CRED     = 'docker-id'
         SERVICE_DIR     = 'hello-nacos'
-        IMAGE           = "${REGISTRY}/${SERVICE_DIR}:${env.BUILD_NUMBER}"
+        REGISTRY_HOST   = 'crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com'
+        NAMESPACE       = 'servicecomp'
+        REPO            = 'hello-nacos'
+        IMAGE           = "${REGISTRY_HOST}/${NAMESPACE}/${REPO}:${env.BUILD_NUMBER}"
     }
 
     stages {
@@ -63,12 +65,6 @@ pipeline {
             }
         }
 
-        environment {
-            REGISTRY_HOST = 'crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com'
-            NAMESPACE     = 'servicecomp'
-            REPO          = 'hello-nacos'
-            IMAGE         = "${REGISTRY_HOST}/${NAMESPACE}/${REPO}:${env.BUILD_NUMBER}"
-        }
 
         /* ---------- Build ---------- */
         stage('Build Image') {
