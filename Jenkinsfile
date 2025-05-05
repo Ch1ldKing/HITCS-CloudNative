@@ -1,7 +1,5 @@
 pipeline {
-    agent{
-       label 'maven'
-    }
+    agent any
 
     parameters {
         booleanParam(name: 'Initial',     defaultValue: true, description: '初始化')
