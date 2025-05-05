@@ -1,9 +1,6 @@
 pipeline {
     agent {
-        kubernetes {
-          // 给这个 Pod Template 起个标签，后面 agent 会用到
-          label 'jenkins-jenkins-agent'
-        }
+       label 'sc-node2'
     }
 
     parameters {
