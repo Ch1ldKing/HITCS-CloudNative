@@ -1,5 +1,5 @@
 # Dockerfile（位于 hello-nacos/Dockerfile）
-FROM maven:3.8.6-openjdk-17 AS builder
+FROM maven:3.8.6-openjdk-11 AS builder
 WORKDIR /workspace
 
 # 只 copy 当前目录下的 pom.xml
