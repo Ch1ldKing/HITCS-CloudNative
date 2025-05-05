@@ -1,6 +1,6 @@
 pipeline {
     agent {
-       label 'sc-node2'
+        label 'sc-node2'
     }
 
     parameters {
@@ -65,7 +65,6 @@ pipeline {
             }
         }
 
-
         /* ---------- Build ---------- */
         stage('Build Image') {
             steps {
@@ -77,12 +76,13 @@ pipeline {
         stage('Push Image') {
             when { expression { params.PushImage } }
             steps {
-                withCredentials(
-                    [usernamePassword(
-                        credentialsId: 'acr-token',  // 确认和凭据中心里的 ID 完全一致
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: "${DOCKER_CRED}",     // 使用 DOCKER_CRED 中配置的 docker-id
                         usernameVariable: 'USR',
-                        passwordVariable: 'PSW')]
-                ) {
+                        passwordVariable: 'PSW'
+                    )
+                ]) {
                     sh '''
                         set -e
                         echo "$PSW" | docker login ${REGISTRY_HOST} -u "$USR" --password-stdin
