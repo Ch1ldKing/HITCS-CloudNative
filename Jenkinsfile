@@ -75,14 +75,19 @@ pipeline {
 
         /* ---------- Push ---------- */
         stage('Push Image') {
+            when { expression { params.PushImage } }
             steps {
-                withCredentials([usernamePassword(credentialsId: 'acr-token',
-                                                  usernameVariable: 'USR',
-                                                  passwordVariable: 'PSW')]) {
-                    sh """
+                withCredentials(
+                    [usernamePassword(
+                        credentialsId: 'acr-token',  // 确认和凭据中心里的 ID 完全一致
+                        usernameVariable: 'USR',
+                        passwordVariable: 'PSW')]
+                ) {
+                    sh '''
+                        set -e
                         echo "$PSW" | docker login ${REGISTRY_HOST} -u "$USR" --password-stdin
                         docker push ${IMAGE}
-                    """
+                    '''
                 }
             }
         }
