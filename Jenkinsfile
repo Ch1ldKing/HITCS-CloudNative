@@ -12,7 +12,7 @@ pipeline {
         booleanParam(name: 'Deploy',      defaultValue: true, description: '部署到 k8s')
     }
 
-    tool{
+    tools {
         jdk 'jdk17'
     }
     environment {
