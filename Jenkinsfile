@@ -66,10 +66,13 @@ pipeline {
         stage('Build Image') {
             when { expression { params.BuildImage } }
             steps {
-                dir(SERVICE_DIR) {
-                    echo "Building Docker image ${IMAGE}"
-                    sh "docker build -f Dockerfile -t ${IMAGE} ."
-                }
+                echo "Building Docker image ${IMAGE}"
+                sh """
+                   # build from the repo root
+                   docker build \\
+                       -t ${IMAGE} \\
+                       -f ${SERVICE_DIR}/Dockerfile .
+                """
             }
         }
 
