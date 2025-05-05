@@ -1,9 +1,6 @@
 pipeline {
     agent{
-        docker {
-          image 'maven:3.8.6-openjdk-11'   // 带 mvn 的镜像
-          args  '-v /root/.m2:/root/.m2'   // 可选，挂载缓存
-        }
+       label 'maven'
     }
 
     parameters {
@@ -15,6 +12,10 @@ pipeline {
         booleanParam(name: 'Deploy',      defaultValue: true, description: '部署到 k8s')
     }
 
+    tools {
+        maven 'maven3.6.3'
+        jdk   'JDK8'
+    }
 
     environment {
         GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
