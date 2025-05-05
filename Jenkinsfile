@@ -63,27 +63,30 @@ pipeline {
             }
         }
 
+        environment {
+            REGISTRY_HOST = 'crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com'
+            NAMESPACE     = 'servicecomp'
+            REPO          = 'hello-nacos'
+            IMAGE         = "${REGISTRY_HOST}/${NAMESPACE}/${REPO}:${env.BUILD_NUMBER}"
+        }
+
+        /* ---------- Build ---------- */
         stage('Build Image') {
-            when { expression { params.BuildImage } }
             steps {
-                echo "Building Docker image ${IMAGE}"
-                sh """
-                   # build from the repo root
-                   docker build \\
-                       -t ${IMAGE} \\
-                       -f ${SERVICE_DIR}/Dockerfile .
-                """
+                sh "docker build -t ${IMAGE} -f ${SERVICE_DIR}/Dockerfile ."
             }
         }
 
+        /* ---------- Push ---------- */
         stage('Push Image') {
-            when { expression { params.PushImage } }
             steps {
-                withCredentials([usernamePassword(credentialsId: DOCKER_CRED,
+                withCredentials([usernamePassword(credentialsId: 'acr-token',
                                                   usernameVariable: 'USR',
                                                   passwordVariable: 'PSW')]) {
-                    sh "docker login -u $USR -p $PSW ${REGISTRY.split('/')[0]}"
-                    sh "docker push ${IMAGE}"
+                    sh """
+                        echo "$PSW" | docker login ${REGISTRY_HOST} -u "$USR" --password-stdin
+                        docker push ${IMAGE}
+                    """
                 }
             }
         }
