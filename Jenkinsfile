@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    options {
+    // 让所有 sh 步骤都用 /bin/bash 执行
+    shell('/bin/bash')
+    }
     parameters {
         booleanParam(name: 'Initial',     defaultValue: true, description: '初始化')
         booleanParam(name: 'Checkout',    defaultValue: true, description: '拉取代码')
