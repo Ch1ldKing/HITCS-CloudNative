@@ -11,7 +11,7 @@ RUN mvn -B dependency:go-offline -pl hello-nacos -am
 # 3) 打包
 RUN mvn -B clean package -pl hello-nacos -am -DskipTests
 
-FROM openjdk:17-jre-slim
+FROM openjdk:17.0.2-jdk-slim
 WORKDIR /app
 COPY --from=builder /workspace/hello-nacos/target/hello-nacos-*.jar ./app.jar
 ENTRYPOINT ["java","-jar","app.jar"]
