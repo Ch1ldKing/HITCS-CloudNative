@@ -16,7 +16,7 @@ pipeline {
     environment {
         GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
         GIT_CREDENTIALS = 'childking-ssh-key'
-        REGISTRY        = 'registry.cn-hangzhou.aliyuncs.com/your-project'
+        REGISTRY        = 'crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com/servicecomp/servicecomp-image'
         DOCKER_CRED     = 'docker-id'
         SERVICE_DIR     = 'hello-nacos'
         IMAGE           = "${REGISTRY}/${SERVICE_DIR}:${env.BUILD_NUMBER}"
