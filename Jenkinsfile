@@ -12,9 +12,6 @@ pipeline {
         booleanParam(name: 'Deploy',      defaultValue: true, description: '部署到 k8s')
     }
 
-    tools {
-        maven 'maven3.6.3'
-    }
 
     environment {
         GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
