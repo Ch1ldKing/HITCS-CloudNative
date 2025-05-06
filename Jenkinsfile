@@ -1,6 +1,7 @@
 pipeline {
-    /* ------------- 基础配置 ------------- */
-    agent { label 'sc-node2' }
+    agent {
+        label 'sc-node2'
+    }
 
     parameters {
         booleanParam(name: 'Initial',     defaultValue: true, description: '初始化')
@@ -11,27 +12,23 @@ pipeline {
         booleanParam(name: 'Deploy',      defaultValue: true, description: '部署到 k8s')
     }
 
-    tools { jdk 'jdk17' }
+    tools {
+        jdk 'jdk17'
+    }
 
     environment {
-        /* Git & Docker */
         GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
         GIT_CREDENTIALS = 'childking-ssh-key'
         DOCKER_CRED     = 'docker-id'
-
-        /* 项目 & 镜像 */
-        SERVICE_DIR   = 'hello-nacos'
-        REGISTRY_HOST = 'crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com'
-        NAMESPACE     = 'servicecomp'
-        REPO          = 'hello-nacos'
-        IMAGE         = "${REGISTRY_HOST}/${NAMESPACE}/${REPO}:${env.BUILD_NUMBER}"
+        SERVICE_DIR     = 'hello-nacos'
+        REGISTRY_HOST   = 'crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com'
+        NAMESPACE       = 'servicecomp'
+        REPO            = 'hello-nacos'
+        IMAGE           = "${REGISTRY_HOST}/${NAMESPACE}/${REPO}:${env.BUILD_NUMBER}"
     }
 
-    /* ------------- 阶段 ------------- */
     stages {
-
-        stage('Initialize') {
-            when { expression { params.Initial } }
+        stage ('Initialize') {
             steps {
                 sh '''
                   echo "===== 初始化环境 ====="
@@ -48,24 +45,26 @@ pipeline {
             }
         }
 
-        stage('Build & Smoke Test') {
+        stage('Build & Test') {
             when { expression { params.Build } }
             steps {
                 dir(SERVICE_DIR) {
-                    /* 1. 编译 + 单元测试 */
-                    sh 'mvn -B clean package -DskipTests'
-
+                    sh 'java -version'
+                    sh 'javac -version'
+                    sh 'mvn clean package -DskipTests'
                 }
             }
         }
 
+        /* ---------- Build ---------- */
         stage('Build Image') {
             when { expression { params.BuildImage } }
             steps {
-                    sh "docker build -t ${IMAGE} -f ${SERVICE_DIR}/Dockerfile ."
+                sh "docker build -t ${IMAGE} -f ${SERVICE_DIR}/Dockerfile ."
             }
         }
 
+        /* ---------- Push ---------- */
         stage('Push Image') {
             when { expression { params.PushImage } }
             steps {
@@ -97,9 +96,12 @@ pipeline {
         }
     }
 
-    /* ------------- 结束状态 ------------- */
     post {
-        success { echo "✅ ${SERVICE_DIR} 构建 & 部署成功 → ${IMAGE}" }
-        failure { echo "❌ 流水线执行失败，请查看日志" }
+        success {
+            echo "✅ ${SERVICE_DIR} 构建 & 部署成功: ${IMAGE}"
+        }
+        failure {
+            echo "❌ 流水线执行失败，请检查日志"
+        }
     }
 }
