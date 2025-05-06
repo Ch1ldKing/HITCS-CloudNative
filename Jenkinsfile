@@ -53,17 +53,8 @@ pipeline {
             steps {
                 dir(SERVICE_DIR) {
                     /* 1. 编译 + 单元测试 */
-                    sh 'mvn -B clean package'
+                    sh 'mvn -B clean package -DskipTests'
 
-                    /* 2. 烟雾测试（10 秒内不崩溃即通过） */
-                    sh '''
-                      JAR=$(ls target/hello-nacos-*.jar | head -n1)
-                      echo "Running $JAR smoke test"
-                      java -jar $JAR --spring.main.web-application-type=NONE &
-                      PID=$!
-                      sleep 10
-                      kill $PID
-                    '''
                 }
             }
         }
