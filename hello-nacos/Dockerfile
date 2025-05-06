@@ -17,8 +17,6 @@ RUN mvn -B -pl hello-nacos -am clean package -DskipTests
 
 # ---------- 第二阶段：运行 ------------------------------------------------
 FROM openjdk:17.0.2-jdk-slim
-# 体积更小，保持 JDK17 即可
 WORKDIR /app
-
-COPY --from=builder /workspace/hello-nacos/target/*-execute.jar /app/app.jar
+COPY --from=builder /workspace/hello-nacos/target/hello-nacos-*.jar /app/app.jar
 ENTRYPOINT ["sh","-c","exec java $JAVA_OPTS -jar /app/app.jar"]
