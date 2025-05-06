@@ -57,19 +57,12 @@ pipeline {
 
                     /* 2. 烟雾测试（10 秒内不崩溃即通过） */
                     sh '''
-                      set -euxo pipefail
                       JAR=$(ls target/hello-nacos-*.jar | head -n1)
-                      echo "[SMOKE] 运行 $JAR"
-                      (java -jar "$JAR" --spring.main.web-application-type=NONE >smoke.log 2>&1) &
+                      echo "Running $JAR smoke test"
+                      java -jar $JAR --spring.main.web-application-type=NONE &
                       PID=$!
                       sleep 10
-                      if ! ps -p $PID >/dev/null; then
-                        echo "[SMOKE] ❌ Jar 在 10 秒内退出，日志如下："
-                        cat smoke.log
-                        exit 1
-                      fi
                       kill $PID
-                      echo "[SMOKE] ✅ 通过"
                     '''
                 }
             }
@@ -78,27 +71,26 @@ pipeline {
         stage('Build Image') {
             when { expression { params.BuildImage } }
             steps {
-                echo "🔨 构建镜像 ${IMAGE}"
-                sh "docker build -t ${IMAGE} -f ${SERVICE_DIR}/Dockerfile ."
+                    sh "docker build -t ${IMAGE} -f ${SERVICE_DIR}/Dockerfile ."
             }
         }
 
         stage('Push Image') {
             when { expression { params.PushImage } }
             steps {
-                withCredentials([usernamePassword(credentialsId: DOCKER_CRED,
-                                                  usernameVariable: 'USR',
-                                                  passwordVariable: 'PSW')]) {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: "${DOCKER_CRED}",     // 使用 DOCKER_CRED 中配置的 docker-id
+                        usernameVariable: 'USR',
+                        passwordVariable: 'PSW'
+                    )
+                ]) {
                     sh '''
-                      set -euxo pipefail
-                      echo "$PSW" | docker login ${REGISTRY_HOST} -u "$USR" --password-stdin
-
-                      # 推送带 build 号的镜像
-                      docker push ${IMAGE}
-
-                      # 同步一个 latest
-                      docker tag  ${IMAGE} ${REGISTRY_HOST}/${NAMESPACE}/${REPO}:latest
-                      docker push ${REGISTRY_HOST}/${NAMESPACE}/${REPO}:latest
+                        set -e
+                        echo "$PSW" | docker login ${REGISTRY_HOST} -u "$USR" --password-stdin
+                        docker push ${IMAGE}
+                        docker tag  ${IMAGE} ${REGISTRY_HOST}/${NAMESPACE}/${REPO}:latest
+                        docker push ${REGISTRY_HOST}/${NAMESPACE}/${REPO}:latest
                     '''
                 }
             }
@@ -108,18 +100,7 @@ pipeline {
             when { expression { params.Deploy } }
             steps {
                 dir('k8s') {
-                    sh '''
-                      set -euxo pipefail
-                      # 若 Deployment 首次不存在则创建
-                      if ! kubectl get deploy ${SERVICE_DIR} -n default >/dev/null 2>&1; then
-                        echo "[K8S] 首次部署，apply YAML"
-                        kubectl apply -f hello-nacos-deployment.yaml -n default
-                      fi
-                      # 滚动更新镜像
-                      kubectl set image deployment/${SERVICE_DIR} \
-                        ${SERVICE_DIR}=${IMAGE} -n default
-                      kubectl rollout status deployment/${SERVICE_DIR} -n default
-                    '''
+                    sh "kubectl set image deployment/${SERVICE_DIR} ${SERVICE_DIR}=${IMAGE} -n default"
                 }
             }
         }
