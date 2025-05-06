@@ -53,14 +53,20 @@ pipeline {
                 git branch: 'main', url: GIT_REPO, credentialsId: GIT_CREDENTIALS
             }
         }
-
         stage('Build & Test') {
             when { expression { params.Build } }
             steps {
                 dir(SERVICE_DIR) {
-                    sh 'java -version'
-                    sh 'javac -version'
-                    sh 'mvn clean package -DskipTests'
+                    sh 'mvn -B clean package'      // 单元测试不跳过
+                    // smoke test: 启动 10 秒即退出
+                    sh '''
+                      JAR=$(ls target/*-execute.jar || ls target/*-SNAPSHOT.jar)
+                      echo "Running $JAR smoke test"
+                      java -jar $JAR --spring.main.web-application-type=NONE &
+                      PID=$!
+                      sleep 10
+                      kill $PID
+                    '''
                 }
             }
         }
