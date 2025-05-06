@@ -1,17 +1,5 @@
-spring:
-  application:
-    name: hello-nacos            # 同时作为 dataId
-  config:
-    import: optional:nacos:${spring.application.name}.yaml
-  cloud:
-    nacos:
-      server-addr: nacos-headless.default.svc.cluster.local:8848
-      discovery:
-        server-addr: ${spring.cloud.nacos.server-addr}
-      config:
-        server-addr: ${spring.cloud.nacos.server-addr}
-        file-extension: yaml      # 生成的 dataId 就是 hello-nacos.yaml
-
-server:
-  port: 8080
-message: "Hello from local!"
+logging:
+  level:
+    root: info
+    cn:
+      hit: debug
