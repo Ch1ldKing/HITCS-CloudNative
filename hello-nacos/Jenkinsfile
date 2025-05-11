@@ -50,13 +50,9 @@ pipeline {
             steps {
 
 
-                sh 'mvn install -f pom.xml'  // 先构建父项目并安装到本地仓库
-
-
                 dir(SERVICE_DIR) {
                     sh 'java -version'
                     sh 'javac -version'
-                    sh 'mvn install -f ../common/pom.xml'
                     sh 'mvn clean package -DskipTests -U'
                 }
             }
