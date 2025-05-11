@@ -30,6 +30,8 @@
 
     <modules>
         <module>hello-nacos</module>
+        <module>common</module>
+        <module>gateway</module>
     </modules>
 
 
