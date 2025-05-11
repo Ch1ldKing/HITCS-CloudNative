@@ -50,7 +50,7 @@ pipeline {
             steps {
 
 
-                sh 'mvn clean install -DskipTests'  // 先构建父项目并安装到本地仓库
+                sh 'mvn install -f pom.xml'  // 先构建父项目并安装到本地仓库
 
 
                 dir(SERVICE_DIR) {
