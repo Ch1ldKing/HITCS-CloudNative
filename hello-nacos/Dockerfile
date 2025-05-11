@@ -5,6 +5,7 @@ WORKDIR /workspace
 # ① 只拷贝父/子 POM，保证依赖层缓存
 COPY pom.xml ./
 COPY hello-nacos/pom.xml ./hello-nacos/pom.xml
+COPY common/pom.xml ./common/pom.xml
 
 # ② 下载依赖（如果 POM 不变，这一层永远复用 ✅）
 RUN mvn -B -pl hello-nacos -am dependency:go-offline
