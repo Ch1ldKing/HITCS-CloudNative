@@ -51,7 +51,8 @@ pipeline {
                 dir(SERVICE_DIR) {
                     sh 'java -version'
                     sh 'javac -version'
-                    sh 'mvn clean package -DskipTests'
+                    sh 'mvn install -f ../common/pom.xml'
+                    sh 'mvn clean package -DskipTests -U'
                 }
             }
         }
