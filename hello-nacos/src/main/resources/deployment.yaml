@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-nacos            # ← keep in-sync with Jenkins set-image
+  labels:
+    app: hello-nacos
+spec:
+  replicas: 1                  # scale as you need
+  selector:
+    matchLabels:
+      app: hello-nacos
+  template:
+    metadata:
+      labels:
+        app: hello-nacos
+    spec:
+      containers:
+        - name: hello-nacos
+          image: crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com/servicecomp/hello-nacos:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080            # Spring Boot default
