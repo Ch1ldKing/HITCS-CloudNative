@@ -20,7 +20,6 @@ pipeline {
         GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
         GIT_CREDENTIALS = 'childking-ssh-key'
         DOCKER_CRED     = 'docker-id'
-        PARENT_DIR     = 'servicecomp'
         SERVICE_DIR     = 'hello-nacos'
         REGISTRY_HOST   = 'crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com'
         NAMESPACE       = 'servicecomp'
@@ -49,11 +48,10 @@ pipeline {
         stage('Build & Test') {
             when { expression { params.Build } }
             steps {
-                dir(PARENT_DIR) {  // 确保在父项目的目录下执行构建
-                    sh 'java -version'
-                    sh 'javac -version'
-                    sh 'mvn clean install -DskipTests'  // 先构建父项目并安装到本地仓库
-                }
+
+
+                sh 'mvn clean install -DskipTests'  // 先构建父项目并安装到本地仓库
+
 
                 dir(SERVICE_DIR) {
                     sh 'java -version'
