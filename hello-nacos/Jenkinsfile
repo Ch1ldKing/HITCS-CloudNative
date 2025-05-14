@@ -100,7 +100,19 @@ pipeline {
 
     post {
         success {
-            echo "✅ ${SERVICE_DIR} 构建 & 部署成功: ${IMAGE}"
+            echo "✅ ${env.MODULE_NAME ?: params.MODULE_NAME} 构建 & 部署成功: ${env.IMAGE}" // 确保变量可用
+            echo "🧹 开始清理 Docker 悬空镜像..."
+            script {
+                try {
+                    // 使用 sh 步骤在 agent 上执行 docker 命令
+                    sh 'docker image prune -f'
+                    echo "🧹 Docker 悬空镜像清理完成。"
+                } catch (e) {
+                    // 即便清理失败，也不要让整个 pipeline 失败
+                    echo "⚠️ Docker 镜像清理过程中发生错误: ${e.getMessage()}"
+                    // currentBuild.result = 'UNSTABLE' // 可以选择标记为不稳定
+                }
+            }
         }
         failure {
             echo "❌ 流水线执行失败，请检查日志"
