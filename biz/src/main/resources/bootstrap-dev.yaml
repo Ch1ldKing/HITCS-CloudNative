@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: biz
+  cloud:
+    nacos:
+      discovery:
+        server-addr: "nacos-headless.default.svc.cluster.local:8848"
