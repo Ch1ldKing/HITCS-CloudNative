@@ -1,10 +1,10 @@
-package cn.hit.gateway;
+package cn.hit.biz;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class GatewayApplicationTests {
+class BizApplicationTests {
 
     @Test
     void contextLoads() {

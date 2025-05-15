@@ -1,0 +1,144 @@
+pipeline {
+    agent {
+        label 'sc-node2'
+    }
+
+    parameters {
+        booleanParam(name: 'Initial',     defaultValue: true, description: '初始化')
+        booleanParam(name: 'Checkout',    defaultValue: true, description: '拉取代码')
+        booleanParam(name: 'Build',       defaultValue: true, description: '编译并打包')
+        booleanParam(name: 'BuildImage',  defaultValue: true, description: '构建镜像')
+        booleanParam(name: 'PushImage',   defaultValue: true, description: '推送镜像')
+        booleanParam(name: 'Deploy',      defaultValue: true, description: '部署到 k8s')
+    }
+
+    tools {
+        jdk 'jdk17'
+    }
+
+    environment {
+        GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
+        GIT_CREDENTIALS = 'childking-ssh-key'
+        DOCKER_CRED     = 'docker-id'
+        SERVICE_DIR     = 'consumer' // 服务目录，也用作 k8s deployment 名称
+        REGISTRY_HOST   = 'crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com'
+        NAMESPACE       = 'servicecomp' // Docker Registry 的命名空间
+        REPO            = 'consumer'
+        IMAGE           = "${REGISTRY_HOST}/${NAMESPACE}/${REPO}:${env.BUILD_NUMBER}"
+    }
+
+    stages {
+        stage ('Initialize') {
+            when { expression { params.Initial } }
+            steps {
+                sh '''
+                  echo "===== 初始化环境 ====="
+                  java -version
+                  mvn -v
+                '''
+            }
+        }
+
+        stage('Checkout') {
+            when { expression { params.Checkout } }
+            steps {
+                git branch: 'main', url: GIT_REPO, credentialsId: GIT_CREDENTIALS
+            }
+        }
+
+        stage('Build & Test') {
+            when { expression { params.Build } }
+            steps {
+                dir(SERVICE_DIR) {
+                    sh 'java -version'
+                    sh 'javac -version'
+                    sh 'mvn clean package -DskipTests -U'
+                }
+            }
+        }
+
+        /* ---------- Build ---------- */
+        stage('Build Image') {
+            when { expression { params.BuildImage } }
+            steps {
+                // Dockerfile 位于 SERVICE_DIR 目录下
+                sh "docker build -t ${IMAGE} -f ${SERVICE_DIR}/Dockerfile ."
+            }
+        }
+
+        /* ---------- Push ---------- */
+        stage('Push Image') {
+            when { expression { params.PushImage } }
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: "${DOCKER_CRED}",
+                        usernameVariable: 'USR',
+                        passwordVariable: 'PSW'
+                    )
+                ]) {
+                    sh '''
+                        set -e
+                        echo "$PSW" | docker login ${REGISTRY_HOST} -u "$USR" --password-stdin
+                        docker push ${IMAGE}
+                        docker tag  ${IMAGE} ${REGISTRY_HOST}/${NAMESPACE}/${REPO}:latest
+                        docker push ${REGISTRY_HOST}/${NAMESPACE}/${REPO}:latest
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to k8s') {
+            when { expression { params.Deploy } }
+            steps {
+                // deployment.yaml 文件与代码和Dockerfile在同一个 SERVICE_DIR 目录中
+                dir(SERVICE_DIR) {
+                    script {
+                        def deploymentName = env.SERVICE_DIR // 使用 SERVICE_DIR 作为 k8s deployment 的名称
+                        def k8sNamespace = 'default'      // k8s deployment 所在的命名空间，根据你原脚本是 'default'
+
+                        echo "检查 Kubernetes Deployment '${deploymentName}' 在命名空间 '${k8sNamespace}' 中是否存在..."
+                        // 使用 returnStatus: true 来获取命令执行状态码，而不是在找不到时直接失败
+                        def status = sh(script: "kubectl get deployment ${deploymentName} -n ${k8sNamespace}", returnStatus: true)
+
+                        if (status != 0) {
+                            // Deployment 不存在 (kubectl get 返回非0状态码)，执行初次部署
+                            echo "Deployment '${deploymentName}' 未找到。将使用 'deployment.yaml' 进行初次部署..."
+                            sh "kubectl apply -f deployment.yaml -n ${k8sNamespace}"
+                            // 即使是初次部署，也最好在 apply 后再 set image 一次，
+                            // 以确保使用的是本次构建的精确镜像版本，特别是如果 deployment.yaml 中的镜像标签是通用或占位符。
+                            echo "确保 Deployment '${deploymentName}' 使用的镜像是: ${IMAGE}"
+                            sh "kubectl set image deployment/${deploymentName} ${deploymentName}=${IMAGE} -n ${k8sNamespace}"
+                        } else {
+                            // Deployment 已存在，执行更新
+                            echo "Deployment '${deploymentName}' 已找到。更新镜像至: ${IMAGE}"
+                            sh "kubectl set image deployment/${deploymentName} ${deploymentName}=${IMAGE} -n ${k8sNamespace}"
+                        }
+
+                        // (可选) 你可以取消下面这行注释来等待部署完成
+                        // echo "等待 Deployment '${deploymentName}' 完成上线..."
+                        // sh "kubectl rollout status deployment/${deploymentName} -n ${k8sNamespace} --timeout=3m"
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "✅ ${env.MODULE_NAME ?: params.MODULE_NAME ?: env.SERVICE_DIR} 构建 & 部署成功: ${env.IMAGE}" // 确保变量可用, 增加了 SERVICE_DIR 作为备选
+            echo "🧹 开始清理 Docker 悬空镜像..."
+            script {
+                try {
+                    sh 'docker image prune -f'
+                    echo "🧹 Docker 悬空镜像清理完成。"
+                } catch (e) {
+                    echo "⚠️ Docker 镜像清理过程中发生错误: ${e.getMessage()}"
+                }
+            }
+        }
+        failure {
+            echo "❌ 流水线执行失败，请检查日志"
+        }
+    }
+}
