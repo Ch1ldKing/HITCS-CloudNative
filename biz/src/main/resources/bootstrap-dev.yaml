@@ -1,6 +1,5 @@
 server:
-  port: 9110
-
+  port: 8080
 spring:
   #监控限流
   cloud:
