@@ -14,6 +14,9 @@ spring:
         shared-configs:
           - data-id: application-dev.yaml
             group: dev
-
+    sentinel:
+      transport:
+        dashboard: "sentinel-dashboard-svc.sentinel.svc.cluster.local:8109"
+        port: 8090
   application:
     name: biz
