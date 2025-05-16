@@ -26,8 +26,12 @@ spec:
           image: crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com/servicecomp/consumer:latest
           imagePullPolicy: IfNotPresent   # Jenkins 后续用 set-image 改 tag，无需每次都拉
           ports:
-            - protocol: TCP
+            - name: springboot
+              protocol: TCP
               containerPort: 8080         # Spring Boot 默认端口；若已修改请同步
+            - name: http-sentinel # 新增：Sentinel 通信端口
+              protocol: TCP
+              containerPort: 8090
           env:
             - name: JAVA_OPTS
               value: "-Xmx1g"             # JVM 参数示例，可改成 SPRING_PROFILES 等
