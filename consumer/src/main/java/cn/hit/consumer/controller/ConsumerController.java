@@ -1,24 +1,26 @@
 package cn.hit.consumer.controller;
 
 
+import cn.hit.consumer.client.BizClient;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
 @Slf4j
 @RestController
-@RequestMapping("/")
+@RequestMapping("/consumer")
 public class ConsumerController {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Resource
+    private BizClient bizClient;
 
     @Autowired
     private LoadBalancerClient loadBalancerClient;
@@ -35,5 +37,11 @@ public class ConsumerController {
         String result = restTemplate.getForObject(url, String.class);
         log.info("result -> {}", result);
         return result;
+    }
+
+
+    @GetMapping("/username")
+    public Object getUserInfo(@RequestParam String username) {
+        return bizClient.getInfo(username);
     }
 }
