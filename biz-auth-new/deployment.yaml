@@ -1,29 +1,29 @@
-# biz-auth Deployment — adapted from your product-service template
+# biz-auth-new Deployment — adapted from your product-service template
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: biz-auth                       # 与 Jenkinsfile 中 set-image 的名字保持一致
+  name: biz-auth-new                       # 与 Jenkinsfile 中 set-image 的名字保持一致
   namespace: default                      # 如需放入其他命名空间请修改
   labels:
     project: servicecomp                  # 自定义项目标签
-    app: biz-auth
+    app: biz-auth-new
 spec:
   replicas: 1                             # 启动两个副本，可按需调整
   selector:
     matchLabels:
       project: servicecomp
-      app: biz-auth
+      app: biz-auth-new
   template:
     metadata:
       labels:
         project: servicecomp
-        app: biz-auth
+        app: biz-auth-new
     spec:
       imagePullSecrets:                   # 如果 Registry 需要认证就保留；否则可以删掉
         - name: registry-pull-secret
       containers:
-        - name: biz-auth
-          image: crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com/servicecomp/biz-auth:latest
+        - name: biz-auth-new
+          image: crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com/servicecomp/biz-auth-new:latest
           imagePullPolicy: IfNotPresent   # Jenkins 后续用 set-image 改 tag，无需每次都拉
           ports:
             - name: springboot

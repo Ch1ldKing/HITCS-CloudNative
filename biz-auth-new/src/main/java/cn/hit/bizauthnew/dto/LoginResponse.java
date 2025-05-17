@@ -1,4 +1,4 @@
-package cn.hit.bizauth.dto;
+package cn.hit.bizauthnew.dto;
 
 import lombok.Data;
 

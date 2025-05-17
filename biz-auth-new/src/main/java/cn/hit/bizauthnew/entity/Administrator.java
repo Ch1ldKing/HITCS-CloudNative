@@ -1,4 +1,4 @@
-package cn.hit.bizauth.entity;
+package cn.hit.bizauthnew.entity;
 
 import lombok.Data;
 

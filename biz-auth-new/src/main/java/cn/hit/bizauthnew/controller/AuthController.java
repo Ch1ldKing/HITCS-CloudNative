@@ -1,7 +1,7 @@
-package cn.hit.bizauth.controller;
+package cn.hit.bizauthnew.controller;
 
-import cn.hit.bizauth.dto.LoginResponse;
-import cn.hit.bizauth.service.AuthService;
+import cn.hit.bizauthnew.dto.LoginResponse;
+import cn.hit.bizauthnew.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

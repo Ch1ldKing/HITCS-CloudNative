@@ -1,10 +1,10 @@
-package cn.hit.bizauth.service;
+package cn.hit.bizauthnew.service;
 
-import cn.hit.bizauth.dto.LoginResponse;
-import cn.hit.bizauth.entity.Administrator;
-import cn.hit.bizauth.entity.Customer;
-import cn.hit.bizauth.entity.User;
-import cn.hit.bizauth.mapper.AuthMapper;
+import cn.hit.bizauthnew.dto.LoginResponse;
+import cn.hit.bizauthnew.entity.Administrator;
+import cn.hit.bizauthnew.entity.Customer;
+import cn.hit.bizauthnew.entity.User;
+import cn.hit.bizauthnew.mapper.AuthMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

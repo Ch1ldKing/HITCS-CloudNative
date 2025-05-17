@@ -1,8 +1,8 @@
-package cn.hit.bizauth.mapper;
+package cn.hit.bizauthnew.mapper;
 
-import cn.hit.bizauth.entity.Administrator;
-import cn.hit.bizauth.entity.Customer;
-import cn.hit.bizauth.entity.User;
+import cn.hit.bizauthnew.entity.Administrator;
+import cn.hit.bizauthnew.entity.Customer;
+import cn.hit.bizauthnew.entity.User;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
