@@ -3,3 +3,5 @@ server:
 spring:
   application:
     name: consumer
+  jackson:
+    property-naming-strategy: SNAKE_CASE
