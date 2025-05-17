@@ -14,10 +14,10 @@ import cn.hit.consumer.client.model.CommentResponse;
 @FeignClient(value = "biz-customer-comment-new")
 public interface BizCustomerCommentClient {
 	    // 用户提交评价
-    @PostMapping("biz-customer-comment-new/user/reviews")
+    @PostMapping("/user/reviews")
     public void submitComment(@RequestBody CommentRequest commentRequest);
 
     // 用户查看指定菜品的评价列表
-    @GetMapping("biz-customer-comment-new/user/dishes/{id}/reviews")
+    @GetMapping("/user/dishes/{id}/reviews")
     public CommentResponse getDishComments(@PathVariable Long id);
 }

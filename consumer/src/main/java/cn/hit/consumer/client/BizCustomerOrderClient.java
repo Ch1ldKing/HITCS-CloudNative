@@ -20,33 +20,33 @@ import cn.hit.consumer.client.model.OrderResponse;
 @FeignClient(value = "biz-customer-order-new")
 public interface BizCustomerOrderClient {
 
-    @GetMapping("/biz-customer-order-new/user/addresses/{userId}")
+    @GetMapping("/user/addresses/{userId}")
     public List<Address> getUserAddresses(@PathVariable Long userId);
 
-    @PostMapping("/biz-customer-order-new/user/addresses")
+    @PostMapping("/user/addresses")
     public void addAddress(@RequestBody AddressRequest addressRequest);
 
-    @DeleteMapping("/biz-customer-order-new/user/addresses/{id}")
+    @DeleteMapping("/user/addresses/{id}")
     public void deleteAddress(@PathVariable Long id);
 
-    @GetMapping("/biz-customer-order-new/user/dishes")
+    @GetMapping("/user/dishes")
     public List<Dish> getAllDishes();
 
     // 根据ID获取菜品
-    @GetMapping("/biz-customer-order-new/user/dishes/{id}")
+    @GetMapping("/user/dishes/{id}")
     public Dish getDishById(@PathVariable Long id);
 
     // 用户提交订单
-    @PostMapping("/biz-customer-order-new/user/orders")
+    @PostMapping("/user/orders")
     public Long submitOrder(
             @RequestBody OrderRequest orderRequest);
 
     // 用户查看自己的订单列表
-    @GetMapping("/biz-customer-order-new/user/orders/byUserId/{userId}")
+    @GetMapping("/user/orders/byUserId/{userId}")
     public List<OrderResponse> getMyOrders(@PathVariable Long userId);
 
     // 用户查看某个订单详情
-    @GetMapping("/biz-customer-order-new/user/orders/byOrderId/{id}")
+    @GetMapping("/user/orders/byOrderId/{id}")
     public OrderResponse getOrderDetail(
             @PathVariable Long id);
 }
