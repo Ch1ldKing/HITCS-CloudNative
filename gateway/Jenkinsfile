@@ -45,7 +45,7 @@ pipeline {
         stage('Checkout') {
             when { expression { params.Checkout } }
             steps {
-                git branch: 'main', url: GIT_REPO, credentialsId: GIT_CREDENTIALS
+                git branch: 'good-gateway', url: GIT_REPO, credentialsId: GIT_CREDENTIALS
             }
         }
 
