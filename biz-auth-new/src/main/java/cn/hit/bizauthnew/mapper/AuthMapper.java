@@ -15,20 +15,17 @@ public interface AuthMapper {
     User findByUsername(String username);
 
     @Insert("INSERT INTO users (username, password, nickname, permission_level) " +
-            "VALUES (#{username}, #{password},  #{nickname}, #{permissionLevel}) " +
-            "RETURNING id")
+            "VALUES (#{username}, #{password},  #{nickname}, #{permissionLevel})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertUser(User user);
 
     @Insert("INSERT INTO customers (user_id) " +
-            "VALUES (#{userId})"+
-            "RETURNING id")
+            "VALUES (#{userId})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertCustomer(Customer customer);
 
-    @Insert("INSERT INTO administrators (user_id) "
-            + "VALUES (#{userId})"+
-            "RETURNING id")
+    @Insert("INSERT INTO administrators (user_id) " +
+            "VALUES (#{userId})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertAdministrator(Administrator administrator);
 }
