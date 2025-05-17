@@ -31,5 +31,8 @@ spring:
         - id: biz-auth
           uri: lb://biz-auth
           filters:
-            -
+            - StripPrefix=1
+          predicates:
+            - Method=GET,POST
+            - Path=/biz-auth/**
 
