@@ -37,7 +37,7 @@
         <module>biz-customer-order-new</module>
         <module>biz-customer-comment-new</module>
         <module>biz-customer-recommendation-new</module>
-        <module>gateway</module>
+        <module>gateway-new</module>
     </modules>
 
 

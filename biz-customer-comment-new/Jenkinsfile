@@ -20,7 +20,7 @@ pipeline {
         GIT_REPO        = 'git@gitee.com:cloud-native-impact/servicecomp.git'
         GIT_CREDENTIALS = 'childking-ssh-key'
         DOCKER_CRED     = 'docker-id'
-        SERVICE_DIR     = 'biz-customer-comment-new-new' // 服务目录，也用作 k8s deployment 名称
+        SERVICE_DIR     = 'biz-customer-comment-new' // 服务目录，也用作 k8s deployment 名称
         REGISTRY_HOST   = 'crpi-4rgy1r2qjbx7pp4s.cn-beijing.personal.cr.aliyuncs.com'
         NAMESPACE       = 'servicecomp' // Docker Registry 的命名空间
         REPO            = 'biz-customer-comment-new'
