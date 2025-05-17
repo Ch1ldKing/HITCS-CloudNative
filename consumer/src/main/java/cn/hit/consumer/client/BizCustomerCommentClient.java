@@ -11,7 +11,7 @@ import cn.hit.consumer.client.model.CommentRequest;
 import cn.hit.consumer.client.model.CommentResponse;
 
 @Component
-@FeignClient(value = "biz-customerComment")
+@FeignClient(value = "biz-customer-comment-new")
 public interface BizCustomerCommentClient {
 	    // 用户提交评价
     @PostMapping("/user/reviews")
