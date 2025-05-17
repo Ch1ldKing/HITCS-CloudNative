@@ -1,4 +1,4 @@
-package cn.hit.gateway;
+package cn.hit.gatewaynew;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

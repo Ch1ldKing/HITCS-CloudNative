@@ -35,11 +35,10 @@ public interface BizCustomerOrderClient {
     @GetMapping("/user/dishes/{id}")
     public Dish getDishById(@PathVariable Long id);
 
-        // 用户提交订单
+    // 用户提交订单
     @PostMapping("/user/orders")
     public Long submitOrder(
-                            @RequestBody OrderRequest orderRequest);
-
+            @RequestBody OrderRequest orderRequest);
 
     // 用户查看自己的订单列表
     @GetMapping("/user/orders/byUserId/{userId}")

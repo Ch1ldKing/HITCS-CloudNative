@@ -28,8 +28,8 @@ spring:
           predicates:
             - Method=GET,POST
             - Path=/biz/**
-        - id: biz-auth
-          uri: lb://biz-auth
+        - id: biz-auth-new
+          uri: lb://biz-auth-new
           filters:
             - StripPrefix=1
           predicates:
