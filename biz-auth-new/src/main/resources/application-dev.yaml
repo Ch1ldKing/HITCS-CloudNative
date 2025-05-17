@@ -12,3 +12,7 @@ spring:
     password: root
   jackson:
     property-naming-strategy: SNAKE_CASE
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
