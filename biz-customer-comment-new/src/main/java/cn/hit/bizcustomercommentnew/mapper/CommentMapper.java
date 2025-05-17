@@ -9,8 +9,7 @@ import java.util.List;
 public interface CommentMapper {
 
     @Insert("INSERT INTO reviews (order_entry_id, rating, comment) " +
-            "VALUES (#{orderEntryId}, #{rating}, #{comment})"+
-            "RETURNING id")
+            "VALUES (#{orderEntryId}, #{rating}, #{comment})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertComment(Comment comment);
 

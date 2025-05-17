@@ -22,6 +22,8 @@ public class AuthService {
         }
 
         LoginResponse response = new LoginResponse();
+        System.out.println(user.getUsername());
+        System.out.println(user.getPermissionLevel());
         response.setPermissionLevel(user.getPermissionLevel());
         response.setUserId(user.getId());
         return response;

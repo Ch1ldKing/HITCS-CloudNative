@@ -13,6 +13,4 @@ public class User {
     private Integer permissionLevel;
     private Date createdAt;
     private Date updatedAt;
-
-
 }

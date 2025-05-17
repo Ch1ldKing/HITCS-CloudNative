@@ -10,8 +10,7 @@ import java.util.List;
 public interface OrderMapper {
 
     @Insert("INSERT INTO orders (customer_id, address_id, is_paid, total_price) " +
-            "VALUES (#{customerId},#{addressId},#{isPaid},#{totalPrice})"+
-            "RETURNING id")
+            "VALUES (#{customerId},#{addressId},#{isPaid},#{totalPrice})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertOrder(Order order);
 

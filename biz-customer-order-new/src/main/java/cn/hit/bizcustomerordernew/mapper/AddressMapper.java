@@ -12,8 +12,7 @@ public interface AddressMapper {
     List<Address> findByUserId(@Param("customerId") Long customerId);
 
     @Insert("INSERT INTO addresses (customer_id, recipient_name, detailed_address, phone) " +
-            "VALUES (#{customerId}, #{recipientName}, #{detailedAddress}, #{phone})"+
-            "RETURNING id")
+            "VALUES (#{customerId}, #{recipientName}, #{detailedAddress}, #{phone})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insert(Address address);
 
