@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: biz-customerOrder
+    name: biz-auth
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driver-class-name: com.mysql.cj.jdbc.Driver
