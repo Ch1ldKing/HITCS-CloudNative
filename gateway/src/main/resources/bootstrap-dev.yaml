@@ -35,25 +35,25 @@ spring:
           predicates:
             - Method=GET,POST
             - Path=/biz-auth/**
-        - id: biz-customerOrder
-          uri: lb://biz-customerOrder
+        - id: biz-customer-order-new
+          uri: lb://biz-customer-order-new
           filters:
             - StripPrefix=1
           predicates:
             - Method=GET,POST
-            - Path=/biz-customerOrder/**
-        - id: biz-customerComment
-          uri: lb://biz-customerComment
+            - Path=/biz-customer-order-new/**
+        - id: biz-customer-comment-new
+          uri: lb://biz-customer-comment-new
           filters:
             - StripPrefix=1
           predicates:
             - Method=GET,POST
-            - Path=/biz-customerComment/**
-        - id: biz-customerRecommendation
-          uri: lb://biz-customerRecommendation
+            - Path=/biz-customer-comment-new/**
+        - id: biz-customer-recommendation-new
+          uri: lb://biz-customer-recommendation-new
           filters:
             - StripPrefix=1
           predicates:
             - Method=GET,POST
-            - Path=/biz-customerRecommendation/**
+            - Path=/biz-customer-recommendation-new/**
 

@@ -17,7 +17,7 @@ import cn.hit.consumer.client.model.OrderRequest;
 import cn.hit.consumer.client.model.OrderResponse;
 
 @Component
-@FeignClient(value = "biz-customerOrder")
+@FeignClient(value = "biz-customer-order-new")
 public interface BizCustomerOrderClient {
     @GetMapping("/user/addresses/{userId}")
     public List<Address> getUserAddresses(@PathVariable Long userId);

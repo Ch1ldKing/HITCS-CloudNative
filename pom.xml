@@ -34,6 +34,9 @@
         <module>consumer</module>
         <module>biz</module>
         <module>biz-auth</module>
+        <module>biz-customer-order-new</module>
+        <module>biz-customer-comment-new</module>
+        <module>biz-customer-recommendation-new</module>
         <module>gateway</module>
     </modules>
 
