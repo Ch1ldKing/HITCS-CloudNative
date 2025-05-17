@@ -2,6 +2,17 @@ package cn.hit.consumer.controller;
 
 
 import cn.hit.consumer.client.BizClient;
+import cn.hit.consumer.client.BizCustomerCommentClient;
+import cn.hit.consumer.client.BizCustomerOrderClient;
+import cn.hit.consumer.client.BizCustomerRecommendationClient;
+import cn.hit.consumer.client.model.AddressRequest;
+import cn.hit.consumer.client.model.AIRequest;
+import cn.hit.consumer.client.model.CommentRequest;
+import cn.hit.consumer.client.model.CommentResponse;
+import cn.hit.consumer.client.model.Dish;
+import cn.hit.consumer.client.model.OrderRequest;
+import cn.hit.consumer.client.model.OrderResponse;
+
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,9 +22,11 @@ import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.List;
+
 @Slf4j
 @RestController
-@RequestMapping("/consumer")
+@RequestMapping("/")
 public class ConsumerController {
 
     @Autowired
@@ -22,26 +35,117 @@ public class ConsumerController {
     @Resource
     private BizClient bizClient;
 
+    @Resource
+    private BizCustomerCommentClient bizCustomerCommentClient;
+
+    @Resource
+    private BizCustomerOrderClient bizCustomerOrderClient;
+
+    @Resource
+    private BizCustomerRecommendationClient bizCustomerRecommendationClient;
+
     @Autowired
     private LoadBalancerClient loadBalancerClient;
 
     @Value("${spring.application.name}")
     private String appName;
 
-    @GetMapping("/echo/app-name")
-    public String echoAppName() {
-        //使用 LoadBalanceClient 和 RestTemolate 结合的方式来访问
-        ServiceInstance serviceInstance = loadBalancerClient.choose("biz");
-        String url = String.format("http://%s:%s/echo/%s", serviceInstance.getHost(), serviceInstance.getPort(), appName);
-        System.out.println("request url:" + url);
-        String result = restTemplate.getForObject(url, String.class);
-        log.info("result -> {}", result);
-        return result;
-    }
-
-
     @GetMapping("/username")
     public Object getUserInfo(@RequestParam String username) {
         return bizClient.getInfo(username);
+    }
+    
+    // =================== 评价相关接口 ===================
+    
+    /**
+     * 用户提交评价
+     */
+    @PostMapping("/reviews")
+    public void submitComment(@RequestBody CommentRequest commentRequest) {
+        bizCustomerCommentClient.submitComment(commentRequest);
+    }
+    
+    /**
+     * 查看菜品的评价列表
+     */
+    @GetMapping("/dishes/{id}/reviews")
+    public CommentResponse getDishComments(@PathVariable Long id) {
+        return bizCustomerCommentClient.getDishComments(id);
+    }
+    
+    // =================== 订单相关接口 ===================
+    
+    /**
+     * 获取用户地址列表
+     */
+    @GetMapping("/addresses/{userId}")
+    public List<org.springframework.boot.autoconfigure.amqp.RabbitConnectionDetails.Address> getUserAddresses(@PathVariable Long userId) {
+        return bizCustomerOrderClient.getUserAddresses(userId);
+    }
+    
+    /**
+     * 添加用户地址
+     */
+    @PostMapping("/addresses")
+    public void addAddress(@RequestBody AddressRequest addressRequest) {
+        bizCustomerOrderClient.addAddress(addressRequest);
+    }
+    
+    /**
+     * 删除用户地址
+     */
+    @DeleteMapping("/addresses/{id}")
+    public void deleteAddress(@PathVariable Long id) {
+        bizCustomerOrderClient.deleteAddress(id);
+    }
+    
+    /**
+     * 获取所有菜品列表
+     */
+    @GetMapping("/dishes")
+    public List<Dish> getAllDishes() {
+        return bizCustomerOrderClient.getAllDishes();
+    }
+    
+    /**
+     * 根据ID获取菜品
+     */
+    @GetMapping("/dishes/{id}")
+    public Dish getDishById(@PathVariable Long id) {
+        return bizCustomerOrderClient.getDishById(id);
+    }
+    
+    /**
+     * 提交订单
+     */
+    @PostMapping("/orders")
+    public Long submitOrder(@RequestBody OrderRequest orderRequest) {
+        return bizCustomerOrderClient.submitOrder(orderRequest);
+    }
+    
+    /**
+     * 查看用户订单列表
+     */
+    @GetMapping("/orders/user/{userId}")
+    public List<OrderResponse> getMyOrders(@PathVariable Long userId) {
+        return bizCustomerOrderClient.getMyOrders(userId);
+    }
+    
+    /**
+     * 查看订单详情
+     */
+    @GetMapping("/orders/{id}")
+    public OrderResponse getOrderDetail(@PathVariable Long id) {
+        return bizCustomerOrderClient.getOrderDetail(id);
+    }
+    
+    // =================== 推荐相关接口 ===================
+    
+    /**
+     * 获取AI菜品推荐
+     */
+    @PostMapping("/recommendations")
+    public List<Dish> getRecommendations(@RequestBody AIRequest aiRequest) {
+        return bizCustomerRecommendationClient.fetchJson(aiRequest);
     }
 }

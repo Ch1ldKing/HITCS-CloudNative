@@ -21,6 +21,16 @@ spring:
           predicates:
             - Method=GET,POST
             - Path=/consumer-service/**
+
+        - id: consumer
+          uri: lb://consumer
+          filters:
+            - StripPrefix=1
+          predicates:
+            - Method=GET,POST
+            - Path=/consumer/**
+
+
         - id: biz
           uri: lb://biz
           filters:
