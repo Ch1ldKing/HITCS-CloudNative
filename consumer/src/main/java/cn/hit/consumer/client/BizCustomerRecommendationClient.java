@@ -13,6 +13,6 @@ import cn.hit.consumer.client.model.Dish;
 @Component
 @FeignClient(value = "biz-customerRecommendation")
 public interface BizCustomerRecommendationClient {
-	@PostMapping("/recommendations")
+	@PostMapping("/user/recommendations")
     public List<Dish> fetchJson(@RequestBody AIRequest query);
 }
