@@ -19,12 +19,8 @@ public class BizController {
     private Integer delaytime;
 
     @GetMapping("/get")
-    public String get() {
-        try {
-            Thread.sleep(delaytime);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+    public String get() throws InterruptedException {
+        Thread.sleep(delaytime);
         return username;
     }
 
