@@ -15,8 +15,16 @@ public class BizController {
     @Value("${username}")
     private String username;
 
+    @Value("${delaytime}")
+    private Integer delaytime;
+
     @GetMapping("/get")
     public String get() {
+        try {
+            Thread.sleep(delaytime);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
         return username;
     }
 
