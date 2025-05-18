@@ -2,7 +2,6 @@ package cn.hit.consumer.client;
 
 import java.util.List;
 
-import org.springframework.boot.autoconfigure.amqp.RabbitConnectionDetails.Address;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,7 +14,7 @@ import cn.hit.consumer.client.model.AddressRequest;
 import cn.hit.consumer.client.model.Dish;
 import cn.hit.consumer.client.model.OrderRequest;
 import cn.hit.consumer.client.model.OrderResponse;
-
+import cn.hit.consumer.client.model.Address;
 @Component
 @FeignClient(value = "biz-customer-order-new")
 public interface BizCustomerOrderClient {

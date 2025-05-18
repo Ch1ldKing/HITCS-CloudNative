@@ -12,6 +12,7 @@ import cn.hit.consumer.client.model.CommentResponse;
 import cn.hit.consumer.client.model.Dish;
 import cn.hit.consumer.client.model.OrderRequest;
 import cn.hit.consumer.client.model.OrderResponse;
+import cn.hit.consumer.client.model.Address;
 
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -79,7 +80,7 @@ public class ConsumerController {
      * 获取用户地址列表
      */
     @GetMapping("/addresses/{userId}")
-    public List<org.springframework.boot.autoconfigure.amqp.RabbitConnectionDetails.Address> getUserAddresses(@PathVariable Long userId) {
+    public List<Address> getUserAddresses(@PathVariable Long userId) {
         return bizCustomerOrderClient.getUserAddresses(userId);
     }
     
