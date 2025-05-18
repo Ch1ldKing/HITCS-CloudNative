@@ -22,6 +22,6 @@ public interface OrderEntryMapper {
     void insertOrderEntries(@Param("entries") List<OrderEntry> entries);
 
 
-    @Select("SELECT id, order_id, dish_id, quantity, price FROM order_entries WHERE order_id = #{orderId}")
+    @Select("SELECT * FROM order_entries WHERE order_id = #{orderId}")
     List<OrderEntry> findByOrderId(@Param("orderId") Long orderId);
 }

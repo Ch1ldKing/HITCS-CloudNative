@@ -11,9 +11,9 @@ import java.util.List;
 @Mapper
 public interface DishMapper {
 
-    @Select("SELECT id, title, daily_price, inventory FROM dishes")
+    @Select("SELECT * FROM dishes")
     List<Dish> findAll();
 
-    @Select("SELECT id, title, daily_price, inventory FROM dishes WHERE id = #{id}")
+    @Select("SELECT * FROM dishes WHERE id = #{id}")
     Dish findById(@Param("id") Long id);
 }

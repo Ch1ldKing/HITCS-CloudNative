@@ -8,7 +8,7 @@ import java.util.List;
 @Mapper
 public interface AddressMapper {
 
-    @Select("SELECT id, customer_id, recipient_name, detailed_address, phone FROM addresses WHERE customer_id = #{customerId}")
+    @Select("SELECT * FROM addresses WHERE customer_id = #{customerId}")
     List<Address> findByUserId(@Param("customerId") Long customerId);
 
     @Insert("INSERT INTO addresses (customer_id, recipient_name, detailed_address, phone) " +
