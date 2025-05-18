@@ -15,12 +15,12 @@ public class BizController {
     @Value("${username}")
     private String username;
 
-    @Value("${delaytime}")
-    private Integer delaytime;
+//    @Value("${delaytime}")
+//    private Integer delaytime;
 
     @GetMapping("/get")
     public String get() throws InterruptedException {
-        Thread.sleep(delaytime);
+//        Thread.sleep(delaytime);
         return username;
     }
 
