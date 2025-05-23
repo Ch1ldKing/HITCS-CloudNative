@@ -30,6 +30,9 @@ import java.util.List;
 @RequestMapping("/")
 public class ConsumerController {
 
+    @Value("${delaytime}")
+    private Integer delaytime;
+
     @Autowired
     private RestTemplate restTemplate;
 
@@ -52,7 +55,9 @@ public class ConsumerController {
     private String appName;
 
     @GetMapping("/username")
-    public Object getUserInfo(@RequestParam String username) {
+    public Object getUserInfo(@RequestParam String username) throws InterruptedException {
+
+        Thread.sleep(delaytime);
         return bizClient.getInfo(username);
     }
     

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @FeignClient(value = "biz")
 public interface BizClient {
 
-    @GetMapping("/biz/info")
+    @GetMapping("/info")
     Object getInfo(@RequestParam String username);
 
 }
