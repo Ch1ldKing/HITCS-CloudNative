@@ -8,6 +8,4 @@ spring:
       server:
         name: mcp
         version: 0.0.1
-        type: ASYNC  # Recommended for reactive applications
-        sse-message-endpoint: /mcp/messages
 
