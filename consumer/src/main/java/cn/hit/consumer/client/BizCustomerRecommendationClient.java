@@ -11,7 +11,7 @@ import cn.hit.consumer.client.model.AIRequest;
 import cn.hit.consumer.client.model.Dish;
 
 @Component
-@FeignClient(value = "biz-customer-rcommendation-new")
+@FeignClient(value = "biz-customer-recommendation-new")
 public interface BizCustomerRecommendationClient {
 	@PostMapping("/user/recommendations")
     public List<Dish> fetchJson(@RequestBody AIRequest query);
