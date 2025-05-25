@@ -30,6 +30,13 @@ spring:
             - Method=GET,POST
             - Path=/consumer/**
 
+        - id: mcp
+          uri: lb://mcp
+          filters:
+            - StripPrefix=1
+          predicates:
+            - Method=GET,POST
+            - Path=/mcp/**
 
         - id: biz
           uri: lb://biz
