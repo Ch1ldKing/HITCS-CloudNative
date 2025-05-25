@@ -14,6 +14,6 @@ export const addAddress = async (addressData) => {
 
 // 删除地址
 export const deleteAddress = async (id) => {
-  const response = await api.delete(`/user/addresses/${id}`)
+  const response = await api.delete(`/consumer/addresses/${id}`)
   return response.data
 } 

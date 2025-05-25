@@ -23,6 +23,11 @@
             <el-icon><Location /></el-icon>
             <span>收货地址</span>
           </el-menu-item>
+          <el-menu-item index="/recommendations">
+            <el-icon><Food /></el-icon>
+            <span>推荐</span>
+          </el-menu-item>
+
         </template>
         
         <template v-else>

@@ -9,6 +9,15 @@
           </div>
           <div class="dish-info">
             <h3>{{ dish.title }}</h3>
+            <div class="dish-rating">
+              <el-rate
+                :model-value="averageRatings[dish.id] || 0"
+                disabled
+                show-score
+                text-color="#ff9900"
+              />
+              <span class="rating-count">({{ (dishReviews[dish.id] || []).length }}条评价)</span>
+            </div>
             <p class="price">¥{{ dish.daily_price }}</p>
             <p class="inventory">库存: {{ dish.inventory }}</p>
             <el-button type="primary" @click="showDishDetail(dish)">查看详情</el-button>
@@ -23,17 +32,47 @@
         <el-image :src="currentDish.image_url || 'https://via.placeholder.com/300x200'" fit="cover" />
         <div class="detail-info">
           <h2>{{ currentDish.title }}</h2>
+          <div class="detail-rating">
+            <el-rate
+              :model-value="averageRatings[currentDish.id] || 0"
+              disabled
+              show-score
+              text-color="#ff9900"
+            />
+            <span class="rating-count">({{ (dishReviews[currentDish.id] || []).length }}条评价)</span>
+          </div>
           <p class="price">¥{{ currentDish.daily_price }}</p>
           <p class="inventory">库存: {{ currentDish.inventory }}</p>
           <div class="quantity-selector">
             <el-input-number v-model="orderQuantity" :min="1" :max="currentDish.inventory" />
+          </div>
+          
+          <!-- 评价列表 -->
+          <div class="reviews-section">
+            <h3>用户评价 ({{ (dishReviews[currentDish.id] || []).length }})</h3>
+            <div v-if="(dishReviews[currentDish.id] || []).length > 0" class="reviews-list">
+              <div v-for="review in (dishReviews[currentDish.id] || [])" :key="review.id" class="review-item">
+                <div class="review-header">
+                  <el-rate
+                    :model-value="review.rating"
+                    disabled
+                    size="small"
+                  />
+                  <span class="review-time">{{ formatDate(review.created_at) }}</span>
+                </div>
+                <div class="review-content">{{ review.comment }}</div>
+              </div>
+            </div>
+            <div v-else class="no-reviews">
+              <p>暂无评价</p>
+            </div>
           </div>
         </div>
       </div>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="addToCart">加入购物车</el-button>
+          <el-button type="primary" @click="addToCart(currentDish)">加入购物车</el-button>
         </span>
       </template>
     </el-dialog>
@@ -63,20 +102,20 @@
                 v-model="scope.row.quantity" 
                 :min="1" 
                 :max="scope.row.inventory"
-                @change="updateCartItem(scope.row)"
+                @change="updateCartItemQuantity(scope.row.id, scope.row.quantity)"
               />
             </template>
           </el-table-column>
           <el-table-column label="操作" width="100">
             <template #default="scope">
-              <el-button type="danger" link @click="removeFromCart(scope.row)">
+              <el-button type="danger" link @click="removeFromCart(scope.row.id)">
                 删除
               </el-button>
             </template>
           </el-table-column>
         </el-table>
         <div class="cart-footer">
-          <div class="total">总计: ¥{{ totalPrice }}</div>
+          <div class="total">总计: ¥{{ cartTotal }}</div>
           <el-button type="primary" @click="showCheckout">去结算</el-button>
         </div>
       </div>
@@ -93,7 +132,7 @@
                 v-for="address in addresses"
                 :key="address.id"
                 :label="`${address.recipient_name} - ${address.detailed_address}`"
-                :value="address.id"
+                :value="address"
               />
             </el-select>
             <el-button type="primary" link @click="goToAddresses">
@@ -110,7 +149,7 @@
               </el-table-column>
               <el-table-column prop="quantity" label="数量" width="100" />
             </el-table>
-            <div class="order-total">总计: ¥{{ totalPrice }}</div>
+            <div class="order-total">总计: ¥{{ cartTotal }}</div>
           </el-form-item>
         </el-form>
       </div>
@@ -121,7 +160,7 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="checkoutVisible = false">取消</el-button>
-          <el-button v-if="addresses.length > 0" type="primary" @click="submitOrder" :loading="submitting">
+          <el-button v-if="addresses.length > 0" type="primary" @click="handleSubmitOrder" :loading="submitting">
             提交订单
           </el-button>
         </span>
@@ -131,7 +170,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ShoppingCart } from '@element-plus/icons-vue'
@@ -139,6 +178,7 @@ import { getAllDishes, getDishDetail } from '../../api/dishes'
 import { getUserAddresses } from '../../api/addresses'
 import { createOrder } from '../../api/orders'
 import { useAuthStore } from '../../store/auth'
+import { getDishReviews } from '../../api/reviews'
 
 const router = useRouter()
 const dishes = ref([])
@@ -152,6 +192,8 @@ const addresses = ref([])
 const selectedAddress = ref('')
 const submitting = ref(false)
 const authStore = useAuthStore()
+const dishReviews = ref({})
+const averageRatings = ref({})
 
 // 计算购物车商品总数
 const cartItemCount = computed(() => {
@@ -159,7 +201,7 @@ const cartItemCount = computed(() => {
 })
 
 // 计算总价
-const totalPrice = computed(() => {
+const cartTotal = computed(() => {
   return cartItems.value.reduce((total, item) => total + item.price * item.quantity, 0)
 })
 
@@ -168,6 +210,18 @@ const loadDishes = async () => {
   try {
     const data = await getAllDishes()
     dishes.value = data
+    // 为每个菜品加载评价数据
+    await Promise.all(data.map(async (dish) => {
+      try {
+        const reviewData = await getDishReviews(dish.id)
+        dishReviews.value[dish.id] = reviewData.reviews || []
+        averageRatings.value[dish.id] = reviewData.average_ranking || 0
+      } catch (error) {
+        console.error(`获取菜品 ${dish.id} 的评价失败:`, error)
+        dishReviews.value[dish.id] = []
+        averageRatings.value[dish.id] = 0
+      }
+    }))
   } catch (error) {
     ElMessage.error('获取菜品列表失败')
   }
@@ -192,41 +246,41 @@ const showDishDetail = async (dish) => {
     orderQuantity.value = 1
     dialogVisible.value = true
   } catch (error) {
+    console.error('获取菜品详情失败:', error)
     ElMessage.error('获取菜品详情失败')
   }
 }
 
 // 添加到购物车
-const addToCart = () => {
-  const existingItem = cartItems.value.find(item => item.id === currentDish.value.id)
+const addToCart = (dish) => {
+  const existingItem = cartItems.value.find(item => item.id === dish.id)
   if (existingItem) {
-    existingItem.quantity += orderQuantity.value
+    existingItem.quantity++
   } else {
     cartItems.value.push({
-      id: currentDish.value.id,
-      title: currentDish.value.title,
-      price: currentDish.value.daily_price,
-      quantity: orderQuantity.value,
-      inventory: currentDish.value.inventory
+      id: dish.id,
+      title: dish.title,
+      price: dish.daily_price,
+      quantity: 1
     })
   }
-  dialogVisible.value = false
   ElMessage.success('已添加到购物车')
 }
 
-// 更新购物车商品数量
-const updateCartItem = (item) => {
-  const index = cartItems.value.findIndex(i => i.id === item.id)
+// 从购物车移除
+const removeFromCart = (id) => {
+  const index = cartItems.value.findIndex(item => item.id === id)
   if (index !== -1) {
-    cartItems.value[index] = { ...item }
+    cartItems.value.splice(index, 1)
   }
 }
 
-// 从购物车移除商品
-const removeFromCart = (item) => {
-  const index = cartItems.value.findIndex(i => i.id === item.id)
-  if (index !== -1) {
-    cartItems.value.splice(index, 1)
+// 更新购物车商品数量
+const updateCartItemQuantity = (id, quantity) => {
+  if (quantity < 1) {
+    cartItems.value.splice(cartItems.value.findIndex(item => item.id === id), 1)
+  } else {
+    cartItems.value.find(item => item.id === id).quantity = quantity
   }
 }
 
@@ -251,32 +305,57 @@ const goToAddresses = () => {
   router.push('/addresses')
 }
 
-// 提交订单
-const submitOrder = async () => {
-  if (!selectedAddress.value) {
-    ElMessage.warning('请选择收货地址')
-    return
-  }
-
-  submitting.value = true
+// 处理提交订单
+const handleSubmitOrder = async () => {
   try {
+    // 检查是否选择了地址
+    if (!selectedAddress.value) {
+      ElMessage.warning('请选择收货地址')
+      return
+    }
+
+    // 检查购物车是否为空
+    if (cartItems.value.length === 0) {
+      ElMessage.warning('购物车为空')
+      return
+    }
+
+    // 构建提交订单的数据格式
     const orderData = {
       customer_id: authStore.userId,
-      address_id: selectedAddress.value,
-      items: cartItems.value.map(item => ({
+      address_id: selectedAddress.value.id,
+      dishes: cartItems.value.map(item => ({
         dish_id: item.id,
         quantity: item.quantity
       }))
     }
-    await createOrder(orderData)
-    ElMessage.success('订单提交成功')
+
+    // 调用创建订单接口
+    const response = await createOrder(orderData)
+    
+    // 清空购物车
     cartItems.value = []
+    cartVisible.value = false
     checkoutVisible.value = false
+    
+    ElMessage.success('订单提交成功')
+    
+    // 跳转到订单列表页面
+    router.push('/orders')
   } catch (error) {
     ElMessage.error('订单提交失败')
-  } finally {
-    submitting.value = false
   }
+}
+
+// 格式化日期
+const formatDate = (date) => {
+  return new Date(date).toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
 }
 
 onMounted(() => {
@@ -313,6 +392,18 @@ onMounted(() => {
   color: #303133;
 }
 
+.dish-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.rating-count {
+  color: #909399;
+  font-size: 14px;
+}
+
 .price {
   color: #f56c6c;
   font-size: 18px;
@@ -334,8 +425,61 @@ onMounted(() => {
   flex: 1;
 }
 
+.detail-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
 .quantity-selector {
   margin-top: 20px;
+}
+
+.reviews-section {
+  margin-top: 30px;
+  border-top: 1px solid #eee;
+  padding-top: 20px;
+}
+
+.reviews-section h3 {
+  margin-bottom: 16px;
+  color: #303133;
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.review-item {
+  padding: 16px;
+  background-color: #f5f7fa;
+  border-radius: 8px;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.review-time {
+  color: #909399;
+  font-size: 14px;
+}
+
+.review-content {
+  color: #606266;
+  line-height: 1.6;
+}
+
+.no-reviews {
+  text-align: center;
+  color: #909399;
+  padding: 20px;
 }
 
 .cart-button {

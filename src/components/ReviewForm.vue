@@ -26,7 +26,7 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="submitReview" :loading="submitting">
+          <el-button type="primary" @click="handleSubmitReview" :loading="submitting">
             提交评价
           </el-button>
         </span>
@@ -36,8 +36,9 @@
 </template>
 
 <script setup>
-import { ref, defineProps, defineEmits } from 'vue'
+import { ref, defineProps, defineEmits, watch } from 'vue'
 import { ElMessage } from 'element-plus'
+import { submitReview as submitReviewApi } from '../api/reviews'
 
 const props = defineProps({
   orderEntryId: {
@@ -72,28 +73,17 @@ const rules = {
   ]
 }
 
-const submitReview = async () => {
+const handleSubmitReview = async () => {
   if (!formRef.value) return
   
   await formRef.value.validate(async (valid) => {
     if (valid) {
       submitting.value = true
       try {
-        const response = await fetch('/api/reviews', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(reviewForm.value)
-        })
-        
-        if (response.ok) {
-          ElMessage.success('评价提交成功')
-          emit('review-submitted')
-          dialogVisible.value = false
-        } else {
-          throw new Error('提交失败')
-        }
+        await submitReviewApi(reviewForm.value)
+        ElMessage.success('评价提交成功')
+        emit('review-submitted')
+        dialogVisible.value = false
       } catch (error) {
         ElMessage.error('评价提交失败，请稍后重试')
       } finally {

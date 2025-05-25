@@ -44,13 +44,16 @@ const routes = [
         meta: { permissionLevel: 0 }
       },
       {
-        path: '/user/reviews',
-        name: 'UserReviews',
+        path: 'reviews',
+        name: 'Reviews',
         component: () => import('@/views/user/Reviews.vue'),
-        meta: {
-          title: '我的评价',
-          requiresAuth: true
-        }
+        meta: { permissionLevel: 0 }
+      },
+      {
+        path: 'recommendations',
+        name: 'Recommendations',
+        component: () => import('../views/user/Recommend.vue'),
+        meta: { permissionLevel: 0 }
       },
       // 管理员路由
       {
@@ -85,6 +88,7 @@ router.beforeEach((to, from, next) => {
   const userId = authStore.userId
   const permissionLevel = authStore.permissionLevel
 
+
   if (to.meta.requiresAuth && !userId) {
     next('/login')
   } else if (to.meta.permissionLevel !== undefined && to.meta.permissionLevel !== permissionLevel) {
@@ -92,6 +96,7 @@ router.beforeEach((to, from, next) => {
   } else {
     next()
   }
+  next()
 })
 
 export default router 
