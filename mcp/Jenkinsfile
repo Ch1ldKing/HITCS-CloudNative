@@ -1,6 +1,6 @@
 pipeline {
     agent {
-        label 'sc-node2' // 确保 Jenkins Agent 节点上有 kubectl 和 docker 环境
+        label 'sc-node2'
     }
 
     parameters {
@@ -36,8 +36,6 @@ pipeline {
                   echo "===== 初始化环境 ====="
                   java -version
                   mvn -v
-                  docker --version
-                  kubectl version --client
                 '''
             }
         }
@@ -50,26 +48,47 @@ pipeline {
         }
 
         stage('Build & Test') {
-            when { expression { params.Build } }
-            steps {
-                dir(SERVICE_DIR) { // 进入服务子目录
-                    sh 'java -version'
-                    sh 'mvn clean package -DskipTests -U'
+            when {
+                allOf {
+                    expression { params.Build }
+                    changeset pattern: "${SERVICE_DIR}/**", comparator: "GLOB"
                 }
+            }
+            steps {
+                dir(SERVICE_DIR) {
+                    sh 'java -version'
+                    sh 'javac -version'
+                }
+                    sh """
+                      mvn clean package -DskipTests \
+                          -pl ${SERVICE_DIR} \
+                          -am \
+                          -U
+                    """
+
             }
         }
 
         stage('Build Image') {
-            when { expression { params.BuildImage } }
+            when {
+                allOf {
+                    expression { params.BuildImage }
+                    changeset pattern: "${SERVICE_DIR}/**", comparator: "GLOB"
+                }
+            }
             steps {
                 // Dockerfile 位于 SERVICE_DIR 目录下
-                // 构建上下文是项目根目录 "."，Dockerfile 路径是 "${SERVICE_DIR}/Dockerfile"
                 sh "docker build -t ${IMAGE} -f ${SERVICE_DIR}/Dockerfile ."
             }
         }
 
         stage('Push Image') {
-            when { expression { params.PushImage } }
+            when {
+                allOf {
+                    expression { params.PushImage }
+                    changeset pattern: "${SERVICE_DIR}/**", comparator: "GLOB"
+                }
+            }
             steps {
                 withCredentials([
                     usernamePassword(
@@ -82,7 +101,6 @@ pipeline {
                         set -e
                         echo "\$PSW" | docker login ${REGISTRY_HOST} -u "\$USR" --password-stdin
                         docker push ${IMAGE}
-                        # 同时标记并推送 'latest' 标签
                         docker tag  ${IMAGE} ${REGISTRY_HOST}/${NAMESPACE}/${REPO}:latest
                         docker push ${REGISTRY_HOST}/${NAMESPACE}/${REPO}:latest
                     """
@@ -91,7 +109,12 @@ pipeline {
         }
 
         stage('Deploy to k8s') {
-            when { expression { params.Deploy } }
+            when {
+                allOf {
+                    expression { params.Deploy }
+                    changeset pattern: "${SERVICE_DIR}/**", comparator: "GLOB"
+                }
+            }
             steps {
                 // deployment.yaml 文件应位于 SERVICE_DIR 目录中
                 dir(SERVICE_DIR) { // 确保在正确的目录下执行 kubectl apply
@@ -127,11 +150,8 @@ pipeline {
     }
 
     post {
-        always {
-            echo "流水线执行结束。"
-        }
         success {
-            echo "✅ ${env.SERVICE_DIR} 构建 & 部署成功: ${IMAGE}"
+            echo "✅ ${env.MODULE_NAME ?: params.MODULE_NAME ?: env.SERVICE_DIR} 构建 & 部署成功: ${env.IMAGE}" // 确保变量可用, 增加了 SERVICE_DIR 作为备选
             echo "🧹 开始清理 Docker 悬空镜像..."
             script {
                 try {
