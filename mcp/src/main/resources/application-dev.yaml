@@ -6,5 +6,8 @@ spring:
   ai:
     mcp:
       server:
-        name: mcp # MCP?????
-        version: 0.0.1   # ??????
+        name: mcp
+        version: 0.0.1
+        type: ASYNC  # Recommended for reactive applications
+        sse-message-endpoint: /mcp/messages
+
