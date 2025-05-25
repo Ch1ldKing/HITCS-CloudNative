@@ -11,6 +11,18 @@ spring:
         dashboard: "sentinel-dashboard-svc.default.svc.cluster.local:8109"
         port: 8090
     gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
       discovery:
         locator:
           enabled: true
