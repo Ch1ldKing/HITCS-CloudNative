@@ -15,6 +15,8 @@ import cn.hit.consumer.client.model.Dish;
 import cn.hit.consumer.client.model.OrderRequest;
 import cn.hit.consumer.client.model.OrderResponse;
 import cn.hit.consumer.client.model.Address;
+
+
 @Component
 @FeignClient(value = "biz-customer-order-new")
 public interface BizCustomerOrderClient {

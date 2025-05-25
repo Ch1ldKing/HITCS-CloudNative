@@ -1,0 +1,10 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: mcp-server
+  ai:
+    mcp:
+      server:
+        name: mcp-server # MCP?????
+        version: 0.0.1   # ??????
