@@ -1,0 +1,97 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '../store/auth'
+
+const routes = [
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('../views/Login.vue'),
+    meta: { requiresAuth: false }
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: () => import('../views/Register.vue'),
+    meta: { requiresAuth: false }
+  },
+  {
+    path: '/',
+    component: () => import('../views/Layout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'Home',
+        component: () => import('../views/user/HomeView.vue'),
+        meta: { permissionLevel: 0 }
+      },
+      {
+        path: 'dishes',
+        name: 'Dishes',
+        component: () => import('../views/user/Dishes.vue'),
+        meta: { permissionLevel: 0 }
+      },
+      {
+        path: 'orders',
+        name: 'Orders',
+        component: () => import('../views/user/Orders.vue'),
+        meta: { permissionLevel: 0 }
+      },
+      {
+        path: 'addresses',
+        name: 'Addresses',
+        component: () => import('../views/user/Addresses.vue'),
+        meta: { permissionLevel: 0 }
+      },
+      {
+        path: '/user/reviews',
+        name: 'UserReviews',
+        component: () => import('@/views/user/Reviews.vue'),
+        meta: {
+          title: '我的评价',
+          requiresAuth: true
+        }
+      },
+      // 管理员路由
+      {
+        path: 'admin/dishes',
+        name: 'AdminDishes',
+        component: () => import('../views/admin/Dishes.vue'),
+        meta: { permissionLevel: 1 }
+      },
+      {
+        path: 'admin/orders',
+        name: 'AdminOrders',
+        component: () => import('../views/admin/Orders.vue'),
+        meta: { permissionLevel: 1 }
+      },
+      {
+        path: 'admin/reviews',
+        name: 'AdminReviews',
+        component: () => import('../views/admin/Reviews.vue'),
+        meta: { permissionLevel: 1 }
+      }
+    ]
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+router.beforeEach((to, from, next) => {
+  const authStore = useAuthStore()
+  const userId = authStore.userId
+  const permissionLevel = authStore.permissionLevel
+
+  if (to.meta.requiresAuth && !userId) {
+    next('/login')
+  } else if (to.meta.permissionLevel !== undefined && to.meta.permissionLevel !== permissionLevel) {
+    next('/')
+  } else {
+    next()
+  }
+})
+
+export default router 
