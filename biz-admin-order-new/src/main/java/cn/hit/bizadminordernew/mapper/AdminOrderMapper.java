@@ -30,4 +30,10 @@ public interface AdminOrderMapper {
 
 	@Select("SELECT * FROM order_entries WHERE order_id = #{orderId}")
 	List<OrderEntry> getOrderEntriesByOrderId(Long orderId);
+
+	@Select("""
+			SELECT title FROM dishes
+			WHERE id = (SELECT dish_id FROM order_entries WHERE id = #{entryId})
+			""")
+	String getDishTitleByEntryId(Long entryId);
 }

@@ -1,11 +1,13 @@
 package cn.hit.bizadminordernew.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import cn.hit.bizadminordernew.dto.OrderEntryResponse;
 import cn.hit.bizadminordernew.dto.OrderResponse;
 import cn.hit.bizadminordernew.entity.Address;
 import cn.hit.bizadminordernew.entity.Customer;
@@ -28,6 +30,16 @@ public class AdminOrderService {
 		Address address = mapper.getAddressById(order.getAddressId());
 		Customer customer = mapper.getCustomerById(order.getCustomerId());
 		List<OrderEntry> entries = mapper.getOrderEntriesByOrderId(order.getId());
+		List<OrderEntryResponse> entryResponses = new ArrayList<OrderEntryResponse>();
+
+		for (OrderEntry entry : entries) {
+			OrderEntryResponse entryResp = new OrderEntryResponse();
+			entryResp.setOrderEntryId(entry.getId());
+			entryResp.setDishTitle(mapper.getDishTitleByEntryId(entry.getId()));
+			entryResp.setQuantity(entry.getQuantity());
+			entryResp.setPrice(entry.getPrice());
+			entryResponses.add(entryResp);
+		}
 		
 		resp.setId(order.getId());
 		resp.setAddressId(order.getAddressId());
@@ -38,7 +50,7 @@ public class AdminOrderService {
 		resp.setUpdatedAt(order.getUpdatedAt());
 		resp.setAddress(address);
 		resp.setCustomer(customer);
-		resp.setItems(entries);
+		resp.setItems(entryResponses);
 		return resp;
 	}
 
@@ -49,6 +61,16 @@ public class AdminOrderService {
 			Address address = mapper.getAddressById(order.getAddressId());
 			Customer customer = mapper.getCustomerById(order.getCustomerId());
 			List<OrderEntry> entries = mapper.getOrderEntriesByOrderId(order.getId());
+			List<OrderEntryResponse> entryResponses = new ArrayList<OrderEntryResponse>();
+
+			for (OrderEntry entry : entries) {
+				OrderEntryResponse entryResp = new OrderEntryResponse();
+				entryResp.setOrderEntryId(entry.getId());
+				entryResp.setDishTitle(mapper.getDishTitleByEntryId(entry.getId()));
+				entryResp.setQuantity(entry.getQuantity());
+				entryResp.setPrice(entry.getPrice());
+				entryResponses.add(entryResp);
+			}
 
 			resp.setId(order.getId());
 			resp.setAddressId(order.getAddressId());
@@ -59,7 +81,7 @@ public class AdminOrderService {
 			resp.setUpdatedAt(order.getUpdatedAt());
 			resp.setAddress(address);
 			resp.setCustomer(customer);
-			resp.setItems(entries);
+			resp.setItems(entryResponses);
 			return resp;
 		}).collect(Collectors.toList());
 	}
