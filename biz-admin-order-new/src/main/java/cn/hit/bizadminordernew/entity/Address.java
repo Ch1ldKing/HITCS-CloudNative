@@ -17,7 +17,7 @@ import java.util.Date;
 
 @Data
 public class Address {
-	private long id;
+	private Long id;
 	private long customerId;
 	private String recipientName;
 	private String phone;

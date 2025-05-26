@@ -5,6 +5,6 @@ import lombok.Data;
 @Data
 public class DishCreateRequest {
 	private String title;
-	private Long dailyPrice;
+	private Double dailyPrice;
 	private Integer inventory;
 }

@@ -16,7 +16,7 @@ import java.util.Date;
 
 @Data
 public class Order {
-	private long id;
+	private Long id;
 	private long customerId;
 	private long addressId;
 	private boolean isPaid;

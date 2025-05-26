@@ -6,6 +6,6 @@ import lombok.Data;
 public class DishUpdateRequest {
 	private Long id;
 	private String title;
-	private Long dailyPrice;
+	private Double dailyPrice;
 	private Integer inventory;
 }

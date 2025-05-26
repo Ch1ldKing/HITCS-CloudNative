@@ -14,7 +14,7 @@ import java.util.Date;
 
 @Data
 public class Customer {
-	private long id;
+	private Long id;
 	private long userId;
 	private Date createdAt;
 	private Date updatedAt;

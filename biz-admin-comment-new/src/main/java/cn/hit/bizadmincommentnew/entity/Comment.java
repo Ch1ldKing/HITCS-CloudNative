@@ -16,7 +16,7 @@ import java.util.Date;
 
 @Data
 public class Comment {
-	private long id;
+	private Long id;
 	private long orderEntryId;
 	private int rating;
 	private String comment;
