@@ -1,4 +1,4 @@
-package cn.hit.biz_admin_dish_new;
+package cn.hit.bizadmindishnew;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -1,0 +1,23 @@
+package cn.hit.bizadmindishnew.entity;
+
+import lombok.Data;
+
+// -- 菜品表
+// CREATE TABLE dishes (
+//                         id SERIAL PRIMARY KEY,
+//                         title VARCHAR(100) NOT NULL,
+//                         daily_price DECIMAL(10, 2) NOT NULL,
+//                         inventory INTEGER NOT NULL DEFAULT 0,
+//                         created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+//                         updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+// );
+
+@Data
+public class Dish {
+	private long id;
+	private String title;
+	private int dailyPrice;
+	private long inventory;
+	private String createdAt;
+	private String updatedAt;
+}
