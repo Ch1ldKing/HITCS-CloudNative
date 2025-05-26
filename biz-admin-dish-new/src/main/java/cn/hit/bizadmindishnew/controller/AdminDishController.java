@@ -54,7 +54,7 @@ public class AdminDishController {
 		}
 	}
 
-	@PutMapping("/{id}")
+	@PutMapping("/")
 	public ResponseEntity<?> updateDish(@RequestBody DishUpdateRequest dish) {
 		Dish existingDish = service.getDish(dish.getId());
 		if (existingDish != null) {

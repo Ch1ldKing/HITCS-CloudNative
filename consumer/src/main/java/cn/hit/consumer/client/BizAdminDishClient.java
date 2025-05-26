@@ -29,6 +29,6 @@ public interface BizAdminDishClient {
     @DeleteMapping("/admin/dish/{id}")
     Boolean deleteDish(@PathVariable long id);
     
-    @PutMapping("/admin/dish/{id}")
+    @PutMapping("/admin/dish")
     void updateDish(@RequestBody DishUpdateRequest dish);
 }

@@ -235,7 +235,7 @@ public class ConsumerController {
     /**
      * 更新菜品
      */
-    @PutMapping("/admin/dish/{id}")
+    @PutMapping("/admin/dish")
     public void updateAdminDish(@RequestBody DishUpdateRequest dish) {
         bizAdminDishClient.updateDish(dish);
     }
