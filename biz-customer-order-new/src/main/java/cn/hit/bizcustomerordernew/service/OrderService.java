@@ -81,6 +81,7 @@ public class OrderService {
             List<OrderEntryResponse> items = new ArrayList<>();
             for (OrderEntry entry : entries) {
                 OrderEntryResponse item = new OrderEntryResponse();
+                item.setOrderEntryId(entry.getId());
                 item.setDishTitle(dishMapper.findById(entry.getDishId()).getTitle());
                 item.setQuantity(entry.getQuantity());
                 item.setPrice(entry.getPrice());
@@ -108,6 +109,7 @@ public class OrderService {
         List<OrderEntryResponse> items = new ArrayList<>();
         for (OrderEntry entry : entries) {
             OrderEntryResponse item = new OrderEntryResponse();
+            item.setOrderEntryId(entry.getId());
             item.setDishTitle(dishMapper.findById(entry.getDishId()).getTitle());
             item.setQuantity(entry.getQuantity());
             item.setPrice(entry.getPrice());
