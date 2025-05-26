@@ -43,36 +43,15 @@
       </el-col>
     </el-row>
 
-    <!-- 最近订单 -->
-    <el-card class="recent-orders">
-      <template #header>
-        <div class="card-header">
-          <h2>最近订单</h2>
-          <el-button type="primary" link @click="$router.push('/orders')">
-            查看全部
-          </el-button>
+    <!-- 智能推荐卡片 -->
+    <el-card class="recommend-card" @click="$router.push('/recommendations')">
+      <div class="recommend-content">
+        <div class="recommend-info">
+          <h2>智能推荐</h2>
+          <p>告诉我您想要什么，我来为您推荐美食</p>
         </div>
-      </template>
-      <el-table :data="recentOrders" style="width: 100%">
-        <el-table-column prop="id" label="订单号" width="180" />
-        <el-table-column prop="created_at" label="创建时间" width="180">
-          <template #default="scope">
-            {{ formatDate(scope.row.created_at) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="total_price" label="总价">
-          <template #default="scope">
-            ¥{{ scope.row.total_price }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="is_paid" label="状态">
-          <template #default="scope">
-            <el-tag :type="scope.row.is_paid ? 'success' : 'warning'">
-              {{ scope.row.is_paid ? '已支付' : '未支付' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-      </el-table>
+        <el-icon :size="48"><Star /></el-icon>
+      </div>
     </el-card>
   </div>
 </template>
@@ -80,12 +59,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useAuthStore } from '../../store/auth'
-import { getUserOrders } from '../../api/orders'
 import { ElMessage } from 'element-plus'
-import { Food, List, Location } from '@element-plus/icons-vue'
+import { Food, List, Location, Star } from '@element-plus/icons-vue'
 
 const authStore = useAuthStore()
-const recentOrders = ref([])
 
 // 用户信息
 const userInfo = ref({
@@ -93,46 +70,14 @@ const userInfo = ref({
   nickname: '用户' // 这里可以根据需要从后端获取用户昵称
 })
 
-// 加载最近订单
-const loadRecentOrders = async () => {
-  try {
-    const userId = authStore.userId
-    const orders = await getUserOrders(userId)
-    console.log(orders)
-    recentOrders.value = orders.slice(0, 5) // 只显示最近5条订单
-  } catch (error) {
-    ElMessage.error('获取订单信息失败')
-  }
-}
-
 // 格式化日期
 const formatDate = (dateString) => {
   const date = new Date(dateString)
   return date.toLocaleString()
 }
 
-// 获取订单状态类型
-const getStatusType = (status) => {
-  const statusMap = {
-    'pending': 'warning',
-    'completed': 'success',
-    'cancelled': 'info'
-  }
-  return statusMap[status] || 'info'
-}
-
-// 获取订单状态文本
-const getStatusText = (status) => {
-  const statusMap = {
-    'pending': '待处理',
-    'completed': '已完成',
-    'cancelled': '已取消'
-  }
-  return statusMap[status] || status
-}
-
 onMounted(() => {
-  loadRecentOrders()
+  // 移除加载最近订单的调用
 })
 </script>
 
@@ -205,15 +150,37 @@ onMounted(() => {
   color: #909399;
 }
 
-.recent-orders {
+.recommend-card {
   margin-bottom: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
 }
 
-:deep(.el-card__header) {
-  padding: 15px 20px;
+.recommend-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-:deep(.el-table) {
-  margin-top: 10px;
+.recommend-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+}
+
+.recommend-info h2 {
+  margin: 0 0 10px 0;
+  color: #303133;
+  font-size: 24px;
+}
+
+.recommend-info p {
+  margin: 0;
+  color: #909399;
+  font-size: 16px;
+}
+
+.recommend-content .el-icon {
+  color: #409EFF;
 }
 </style> 

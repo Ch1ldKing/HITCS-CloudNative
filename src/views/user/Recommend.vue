@@ -43,7 +43,7 @@
         >
           <div class="dish-image">
             <el-image 
-              :src="dish.image || 'https://via.placeholder.com/200x150'" 
+              :src="dish.image ||  '/food.png'" 
               fit="cover"
             >
               <template #error>
@@ -103,7 +103,7 @@
       <div v-if="currentDish" class="dish-details">
         <div class="dish-header">
           <el-image 
-            :src="currentDish.image || 'https://via.placeholder.com/400x300'" 
+            :src="currentDish.image ||  '/food.png'" 
             fit="cover"
             class="dish-detail-image"
           >

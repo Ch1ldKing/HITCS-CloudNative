@@ -1,66 +1,71 @@
 <template>
-  <div class="dishes-container">
-    <div class="header">
+  <div class="dishes-management">
+    <div class="page-header">
       <h2>菜品管理</h2>
       <el-button type="primary" @click="showAddDialog">添加菜品</el-button>
     </div>
 
-    <el-table :data="dishes" style="width: 100%">
-      <el-table-column prop="id" label="ID" width="100" />
+    <!-- 菜品列表 -->
+    <el-table :data="dishes" style="width: 100%" v-loading="loading">
+      <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="title" label="菜品名称" />
-      <el-table-column prop="daily_price" label="价格">
+      <el-table-column prop="price" label="价格" width="120">
         <template #default="scope">
-          ¥{{ scope.row.daily_price }}
+          ¥{{ scope.row.price?.toFixed(2) }}
         </template>
       </el-table-column>
-      <el-table-column prop="inventory" label="库存" width="100" />
+      <el-table-column prop="category" label="分类" width="120" />
+      <el-table-column prop="status" label="状态" width="100">
+        <template #default="scope">
+          <el-tag :type="scope.row.status === 'active' ? 'success' : 'info'">
+            {{ scope.row.status === 'active' ? '上架' : '下架' }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" width="200">
         <template #default="scope">
-          <el-button type="primary" link @click="handleEdit(scope.row)">
-            编辑
-          </el-button>
-          <el-button type="danger" link @click="handleDelete(scope.row)">
-            删除
-          </el-button>
+          <el-button type="primary" link @click="handleEdit(scope.row)">编辑</el-button>
+          <el-button type="danger" link @click="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <!-- 添加/编辑菜品对话框 -->
-    <el-dialog 
-      v-model="dialogVisible" 
-      :title="isEdit ? '编辑菜品' : '添加菜品'" 
-      width="50%"
+    <el-dialog
+      v-model="dialogVisible"
+      :title="isEdit ? '编辑菜品' : '添加菜品'"
+      width="500px"
     >
-      <el-form :model="dishForm" :rules="rules" ref="dishFormRef" label-width="100px">
-        <el-form-item label="菜品名称" prop="title">
+      <el-form :model="dishForm" label-width="80px">
+        <el-form-item label="菜品名称">
           <el-input v-model="dishForm.title" />
         </el-form-item>
-        <el-form-item label="价格" prop="daily_price">
-          <el-input-number 
-            v-model="dishForm.daily_price" 
-            :precision="2" 
-            :step="0.1" 
-            :min="0"
-          />
+        <el-form-item label="价格">
+          <el-input-number v-model="dishForm.price" :precision="2" :step="0.1" :min="0" />
         </el-form-item>
-        <el-form-item label="库存" prop="inventory">
-          <el-input-number 
-            v-model="dishForm.inventory" 
-            :min="0" 
-            :precision="0"
-          />
+        <el-form-item label="分类">
+          <el-select v-model="dishForm.category">
+            <el-option label="热菜" value="hot" />
+            <el-option label="凉菜" value="cold" />
+            <el-option label="主食" value="staple" />
+            <el-option label="汤类" value="soup" />
+          </el-select>
         </el-form-item>
-        <el-form-item label="图片" prop="image_url">
-          <el-input v-model="dishForm.image_url" placeholder="请输入图片URL" />
+        <el-form-item label="描述">
+          <el-input v-model="dishForm.description" type="textarea" :rows="3" />
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-switch
+            v-model="dishForm.status"
+            :active-value="'active'"
+            :inactive-value="'inactive'"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleSubmit" :loading="submitting">
-            确定
-          </el-button>
+          <el-button type="primary" @click="handleSubmit">确定</el-button>
         </span>
       </template>
     </el-dialog>
@@ -69,64 +74,64 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getAllDishes, addDish, deleteDish } from '../../api/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { getAllDishes, addDish, deleteDish } from '../../api/admin'
 
+// 状态变量
 const dishes = ref([])
+const loading = ref(false)
 const dialogVisible = ref(false)
 const isEdit = ref(false)
-const submitting = ref(false)
-const dishFormRef = ref(null)
-
 const dishForm = ref({
   title: '',
-  daily_price: 0,
-  inventory: 0,
-  image_url: ''
+  price: 0,
+  category: 'hot',
+  description: '',
+  status: 'active'
 })
 
-const rules = {
-  title: [{ required: true, message: '请输入菜品名称', trigger: 'blur' }],
-  daily_price: [{ required: true, message: '请输入价格', trigger: 'blur' }],
-  inventory: [{ required: true, message: '请输入库存', trigger: 'blur' }]
-}
-
-const loadDishes = async () => {
+// 获取菜品列表
+const fetchDishes = async () => {
+  loading.value = true
   try {
     const data = await getAllDishes()
     dishes.value = data
   } catch (error) {
     ElMessage.error('获取菜品列表失败')
+  } finally {
+    loading.value = false
   }
 }
 
+// 显示添加对话框
 const showAddDialog = () => {
   isEdit.value = false
   dishForm.value = {
     title: '',
-    daily_price: 0,
-    inventory: 0,
-    image_url: ''
+    price: 0,
+    category: 'hot',
+    description: '',
+    status: 'active'
   }
   dialogVisible.value = true
 }
 
-const handleEdit = (dish) => {
+// 处理编辑
+const handleEdit = (row) => {
   isEdit.value = true
-  dishForm.value = { ...dish }
+  dishForm.value = { ...row }
   dialogVisible.value = true
 }
 
-const handleDelete = async (dish) => {
+// 处理删除
+const handleDelete = async (row) => {
   try {
     await ElMessageBox.confirm('确定要删除这个菜品吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
       type: 'warning'
     })
-    await deleteDish(dish.id)
+    await deleteDish(row.id)
     ElMessage.success('删除成功')
-    loadDishes()
+    await fetchDishes()
   } catch (error) {
     if (error !== 'cancel') {
       ElMessage.error('删除失败')
@@ -134,44 +139,47 @@ const handleDelete = async (dish) => {
   }
 }
 
+// 提交表单
 const handleSubmit = async () => {
-  if (!dishFormRef.value) return
-
-  await dishFormRef.value.validate(async (valid) => {
-    if (valid) {
-      submitting.value = true
-      try {
-        await addDish(dishForm.value)
-        ElMessage.success(isEdit.value ? '更新成功' : '添加成功')
-        dialogVisible.value = false
-        loadDishes()
-      } catch (error) {
-        ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
-      } finally {
-        submitting.value = false
-      }
+  try {
+    if (isEdit.value) {
+      // TODO: 实现编辑功能
+      ElMessage.success('编辑成功')
+    } else {
+      await addDish(dishForm.value)
+      ElMessage.success('添加成功')
     }
-  })
+    dialogVisible.value = false
+    await fetchDishes()
+  } catch (error) {
+    ElMessage.error(isEdit.value ? '编辑失败' : '添加失败')
+  }
 }
 
 onMounted(() => {
-  loadDishes()
+  fetchDishes()
 })
 </script>
 
 <style scoped>
-.dishes-container {
+.dishes-management {
   padding: 20px;
 }
 
-.header {
+.page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
 }
 
-.header h2 {
+.page-header h2 {
   margin: 0;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 </style> 

@@ -1,44 +1,65 @@
 import api from './http'
+import { mockDishes, mockOrders, mockReviews, mockDelay, mockResponse, mockError } from '../mock/admin'
 
 // 获取所有菜品
 export const getAllDishes = async () => {
-  const response = await api.get('/dish/all')
-  return response.data
+  await mockDelay()
+  return mockResponse(mockDishes)
 }
 
 // 添加菜品
 export const addDish = async (dishData) => {
-  const response = await api.post('/admin/dish/add', dishData)
-  return response.data
+  await mockDelay()
+  const newDish = {
+    id: mockDishes.length + 1,
+    ...dishData
+  }
+  mockDishes.push(newDish)
+  return mockResponse(newDish)
 }
 
 // 删除菜品
 export const deleteDish = async (id) => {
-  const response = await api.delete(`/dish/${id}`)
-  return response.data
+  await mockDelay()
+  const index = mockDishes.findIndex(dish => dish.id === id)
+  if (index === -1) {
+    return mockError('菜品不存在')
+  }
+  mockDishes.splice(index, 1)
+  return mockResponse({ id })
 }
 
 // 获取所有未审核的评价
 export const getPendingReviews = async () => {
-  const response = await api.get('/admin/reviews/pending')
-  return response.data
+  await mockDelay()
+  return mockResponse(mockReviews)
 }
 
 // 审核通过评价
 export const approveReview = async (id) => {
-  const response = await api.put(`/admin/reviews/${id}/approve`)
-  return response.data
+  await mockDelay()
+  const review = mockReviews.find(r => r.id === id)
+  if (!review) {
+    return mockError('评价不存在')
+  }
+  review.status = 'approved'
+  return mockResponse(review)
 }
 
 // 获取所有订单
 export const getUserOrders = async () => {
-  const response = await api.get('/admin/orders')
-  return response.data
+  await mockDelay()
+  return mockResponse(mockOrders)
 }
 
 // 更新订单状态
 export const updateOrderStatus = async (orderId, status) => {
-  const response = await api.post(`/admin/orders/${orderId}/status`, { status })
-  return response.data
+  await mockDelay()
+  const order = mockOrders.find(o => o.id === orderId)
+  if (!order) {
+    return mockError('订单不存在')
+  }
+  order.status = status
+  return mockResponse(order)
 } 
 

@@ -5,7 +5,7 @@
       <el-col :span="6" v-for="dish in dishes" :key="dish.id">
         <el-card class="dish-card" :body-style="{ padding: '0px' }">
           <div class="dish-image">
-            <el-image :src="dish.image_url || 'https://via.placeholder.com/300x200'" fit="cover" />
+            <el-image :src="dish.image_url ||  '/food.png'" fit="cover" />
           </div>
           <div class="dish-info">
             <h3>{{ dish.title }}</h3>
@@ -29,7 +29,7 @@
     <!-- 菜品详情对话框 -->
     <el-dialog v-model="dialogVisible" title="菜品详情" width="50%">
       <div v-if="currentDish" class="dish-detail">
-        <el-image :src="currentDish.image_url || 'https://via.placeholder.com/300x200'" fit="cover" />
+        <el-image :src="currentDish.image_url || '/food.png'" fit="cover" />
         <div class="detail-info">
           <h2>{{ currentDish.title }}</h2>
           <div class="detail-rating">
@@ -205,6 +205,24 @@ const cartTotal = computed(() => {
   return cartItems.value.reduce((total, item) => total + item.price * item.quantity, 0)
 })
 
+// 从localStorage加载购物车数据
+const loadCartFromStorage = () => {
+  const savedCart = localStorage.getItem('cartItems')
+  if (savedCart) {
+    cartItems.value = JSON.parse(savedCart)
+  }
+}
+
+// 保存购物车数据到localStorage
+const saveCartToStorage = () => {
+  localStorage.setItem('cartItems', JSON.stringify(cartItems.value))
+}
+
+// 监听购物车变化，自动保存
+watch(cartItems, () => {
+  saveCartToStorage()
+}, { deep: true })
+
 // 加载菜品列表
 const loadDishes = async () => {
   try {
@@ -243,7 +261,7 @@ const showDishDetail = async (dish) => {
   try {
     const detail = await getDishDetail(dish.id)
     currentDish.value = detail
-    orderQuantity.value = 1
+    orderQuantity.value = 1 // 重置数量为1
     dialogVisible.value = true
   } catch (error) {
     console.error('获取菜品详情失败:', error)
@@ -255,16 +273,30 @@ const showDishDetail = async (dish) => {
 const addToCart = (dish) => {
   const existingItem = cartItems.value.find(item => item.id === dish.id)
   if (existingItem) {
-    existingItem.quantity++
+    // 如果商品已存在，增加用户选择的数量
+    existingItem.quantity += orderQuantity.value
   } else {
     cartItems.value.push({
       id: dish.id,
       title: dish.title,
       price: dish.daily_price,
-      quantity: 1
+      quantity: orderQuantity.value,
+      inventory: dish.inventory
     })
   }
-  ElMessage.success('已添加到购物车')
+  
+  // 重置数量选择器
+  orderQuantity.value = 1
+  
+  // 关闭对话框
+  dialogVisible.value = false
+  
+  // 显示成功提示
+  ElMessage({
+    type: 'success',
+    message: `已添加 ${orderQuantity.value} 份 ${dish.title} 到购物车`,
+    duration: 2000
+  })
 }
 
 // 从购物车移除
@@ -282,6 +314,12 @@ const updateCartItemQuantity = (id, quantity) => {
   } else {
     cartItems.value.find(item => item.id === id).quantity = quantity
   }
+}
+
+// 清空购物车
+const clearCart = () => {
+  cartItems.value = []
+  localStorage.removeItem('cartItems')
 }
 
 // 显示购物车
@@ -334,7 +372,7 @@ const handleSubmitOrder = async () => {
     const response = await createOrder(orderData)
     
     // 清空购物车
-    cartItems.value = []
+    clearCart()
     cartVisible.value = false
     checkoutVisible.value = false
     
@@ -360,6 +398,7 @@ const formatDate = (date) => {
 
 onMounted(() => {
   loadDishes()
+  loadCartFromStorage() // 加载保存的购物车数据
 })
 </script>
 
