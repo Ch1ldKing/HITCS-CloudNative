@@ -1,4 +1,4 @@
-package cn.hit.biz_admin_comment_new;
+package cn.hit.bizadmincommentnew;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
