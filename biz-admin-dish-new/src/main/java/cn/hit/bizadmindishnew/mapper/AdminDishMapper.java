@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.Options;
 
 import cn.hit.bizadmindishnew.entity.Dish;
 
@@ -28,10 +29,12 @@ public interface AdminDishMapper {
 	@Insert("INSERT INTO dishes (title, daily_price, inventory) VALUES (#{title}, #{dailyPrice}, #{inventory})")
 	boolean createNewDishByEntity(Dish dish);
 
-	@Insert("INSERT INTO dishes (title, daily_price, inventory) VALUES (#{title}, #{dailyPrice}, #{inventory}) RETURNING id")
+	@Options(useGeneratedKeys = true, keyProperty = "id")
+	@Insert("INSERT INTO dishes (title, daily_price, inventory) VALUES (#{title}, #{dailyPrice}, #{inventory})")
 	long createDishAndGetId(String title, double dailyPrice, int inventory);
 
-	@Insert("INSERT INTO dishes (title, daily_price, inventory) VALUES (#{title}, #{dailyPrice}, #{inventory}) RETURNING id")
+	@Options(useGeneratedKeys = true, keyProperty = "id")
+	@Insert("INSERT INTO dishes (title, daily_price, inventory) VALUES (#{title}, #{dailyPrice}, #{inventory})")
 	long insertDishAndGetId(Dish dish);
 
 	@Select("SELECT * FROM dishes WHERE id = #{id}")
