@@ -87,6 +87,8 @@ public class OrderService {
                 item.setQuantity(entry.getQuantity());
                 item.setPrice(entry.getPrice());
                 items.add(item);
+
+                System.out.println("OrderEntryResponse: " + items);
             }
 
             OrderResponse dto = new OrderResponse();
@@ -95,6 +97,7 @@ public class OrderService {
             dto.setIsPaid(order.getIsPaid());
             dto.setTotalPrice(order.getTotalPrice());
             dto.setItems(items);
+
 
             result.add(dto);
         }
