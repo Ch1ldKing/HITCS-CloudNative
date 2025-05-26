@@ -7,7 +7,6 @@
                 <button @click="generateReport" :disabled="loading" class="primary-btn">
                     {{ loading ? '生成中...' : '生成报表' }}
                 </button>
-                <button @click="testReport" class="test-btn">测试模式</button>
             </div>
         </div>
         <div v-if="error" class="error">{{ error }}</div>
@@ -22,12 +21,29 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
 import { ElProgress } from 'element-plus'
+import axios from 'axios'
 
 const prompt = ref('')
 const reportHtml = ref('')
 const loading = ref(false)
 const error = ref('')
 const reportContainer = ref(null)
+
+// 创建专用于AI报表的axios实例
+const aiAPI = axios.create({
+  baseURL: 'http://localhost:5111',
+  headers: {
+    'Content-Type': 'application/json'
+  }
+})
+
+// 安全处理HTML字符串的辅助函数
+function safeHtmlContent(htmlString) {
+    // 不做转义处理，直接返回原始字符串
+    // 因为浏览器会正确解析脚本标签和模板字符串
+    // 唯一需要的转义已经在模板字符串中完成
+    return htmlString;
+}
 
 async function generateReport() {
     if (!prompt.value.trim()) {
@@ -38,19 +54,16 @@ async function generateReport() {
     error.value = ''
     reportHtml.value = ''
     try {
-        // 假设后端 AI 接口为 /api/ai/report
-        const response = await fetch('/api/ai/report', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: prompt.value })
-        })
-        if (!response.ok) {
-            throw new Error(`AI 服务返回错误：${response.status}`)
+        // 使用aiAPI实例直接请求
+        const response = await aiAPI.post('/ai/report', { prompt: prompt.value })
+        if (!response.data) {
+            throw new Error('AI 服务返回错误')
         }
-        const data = await response.json()
+        const data = response.data
         
-        // 设置 HTML 内容
-        reportHtml.value = data.html
+        // 处理HTML内容 - 支持多种返回格式
+        const htmlContent = data.html || data.content || data.response || ''
+        reportHtml.value = safeHtmlContent(htmlContent)
         
         // 等待 DOM 更新后执行脚本
         await nextTick()
@@ -60,98 +73,6 @@ async function generateReport() {
     } finally {
         loading.value = false
     }
-}
-
-function testReport() {
-    // 硬编码测试样例
-    loading.value = true
-    error.value = ''
-    reportHtml.value = ''
-    
-    // 模拟 API 延迟
-    setTimeout(() => {
-        reportHtml.value = `
-        <div>
-            <h3>销售报表分析</h3>
-            <div id="salesChart" style="width: 100%; height: 400px;"></div>
-            <div class="summary">
-                <h4>总结</h4>
-                <p>根据上述数据分析，1月销售额最高，达到15000元，3月销售额最低，为8000元。整体销售趋势呈现先升后降的态势。</p>
-            </div>
-            <script>
-                // 使用原生JS创建图表，不依赖外部库
-                function createChart() {
-                    const data = [
-                        { month: "1月", sales: 15000 },
-                        { month: "2月", sales: 12000 },
-                        { month: "3月", sales: 8000 },
-                        { month: "4月", sales: 10000 },
-                        { month: "5月", sales: 11000 },
-                        { month: "6月", sales: 13000 }
-                    ];
-                    
-                    const container = document.getElementById("salesChart");
-                    container.innerHTML = "";
-                    
-                    // 创建简单柱状图
-                    const maxSales = Math.max(...data.map(d => d.sales));
-                    const chartHeight = 300;
-                    
-                    const chartDiv = document.createElement("div");
-                    chartDiv.style.display = "flex";
-                    chartDiv.style.height = chartHeight + "px";
-                    chartDiv.style.alignItems = "flex-end";
-                    chartDiv.style.justifyContent = "space-around";
-                    chartDiv.style.marginTop = "20px";
-                    
-                    data.forEach(item => {
-                        // 创建柱子
-                        const bar = document.createElement("div");
-                        const height = (item.sales / maxSales) * chartHeight;
-                        
-                        bar.style.width = "40px";
-                        bar.style.height = height + "px";
-                        bar.style.backgroundColor = "#409EFF";
-                        bar.style.marginRight = "10px";
-                        bar.style.position = "relative";
-                        
-                        // 创建标签
-                        const label = document.createElement("div");
-                        label.textContent = item.month;
-                        label.style.position = "absolute";
-                        label.style.bottom = "-25px";
-                        label.style.width = "100%";
-                        label.style.textAlign = "center";
-                        
-                        // 创建数值标签
-                        const value = document.createElement("div");
-                        value.textContent = item.sales;
-                        value.style.position = "absolute";
-                        value.style.top = "-25px";
-                        value.style.width = "100%";
-                        value.style.textAlign = "center";
-                        
-                        bar.appendChild(label);
-                        bar.appendChild(value);
-                        chartDiv.appendChild(bar);
-                    });
-                    
-                    container.appendChild(chartDiv);
-                }
-                
-                // 在容器挂载后执行
-                setTimeout(createChart, 100);
-            <\/script>
-        </div>
-        `
-        
-        loading.value = false
-        
-        // 等待 DOM 更新后执行脚本
-        nextTick(() => {
-            renderReport()
-        })
-    }, 1500)
 }
 
 function renderReport() {
@@ -208,8 +129,8 @@ textarea {
 
 .buttons {
     display: flex;
-    gap: 12px;
-    align-self: flex-end;
+    justify-content: flex-start;
+    align-items: center;
 }
 
 button {
@@ -218,15 +139,20 @@ button {
     border-radius: 4px;
     font-weight: 500;
     border: none;
+    transition: background-color 0.3s, opacity 0.3s;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
 .primary-btn {
     background-color: #409EFF;
-    color: white;
-}
-
-.test-btn {
-    background-color: #67C23A;
     color: white;
 }
 
@@ -251,6 +177,7 @@ button {
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+    overflow: auto;
 }
 </style>
 
