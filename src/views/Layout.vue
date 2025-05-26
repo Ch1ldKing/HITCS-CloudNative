@@ -33,12 +33,6 @@
             </el-icon>
             <span>推荐</span>
           </el-menu-item>
-          <el-menu-item index="/generate">
-            <el-icon>
-              <ChatDotRound />
-            </el-icon>
-            <span>AI 报表生成器</span>
-          </el-menu-item>
         </template>
 
         <template v-else>
@@ -59,6 +53,12 @@
               <ChatDotRound />
             </el-icon>
             <span>评价管理</span>
+          </el-menu-item>
+          <el-menu-item index="/generate">
+            <el-icon>
+              <ChatDotRound />
+            </el-icon>
+            <span>AI 报表生成器</span>
           </el-menu-item>
         </template>
       </el-menu>

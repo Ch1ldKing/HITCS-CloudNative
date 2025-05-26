@@ -84,7 +84,7 @@ const routes = [
         path: 'generate',
         name: 'Generate',
         component: () => import('../views/user/Generate.vue'),
-        meta: { permissionLevel: 0 }
+        meta: { permissionLevel: 1 }
       }
     ]
   }

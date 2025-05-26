@@ -82,54 +82,54 @@ function testReport() {
                 // 使用原生JS创建图表，不依赖外部库
                 function createChart() {
                     const data = [
-                        { month: '1月', sales: 15000 },
-                        { month: '2月', sales: 12000 },
-                        { month: '3月', sales: 8000 },
-                        { month: '4月', sales: 10000 },
-                        { month: '5月', sales: 11000 },
-                        { month: '6月', sales: 13000 }
+                        { month: "1月", sales: 15000 },
+                        { month: "2月", sales: 12000 },
+                        { month: "3月", sales: 8000 },
+                        { month: "4月", sales: 10000 },
+                        { month: "5月", sales: 11000 },
+                        { month: "6月", sales: 13000 }
                     ];
                     
-                    const container = document.getElementById('salesChart');
-                    container.innerHTML = '';
+                    const container = document.getElementById("salesChart");
+                    container.innerHTML = "";
                     
                     // 创建简单柱状图
                     const maxSales = Math.max(...data.map(d => d.sales));
                     const chartHeight = 300;
                     
-                    const chartDiv = document.createElement('div');
-                    chartDiv.style.display = 'flex';
-                    chartDiv.style.height = chartHeight + 'px';
-                    chartDiv.style.alignItems = 'flex-end';
-                    chartDiv.style.justifyContent = 'space-around';
-                    chartDiv.style.marginTop = '20px';
+                    const chartDiv = document.createElement("div");
+                    chartDiv.style.display = "flex";
+                    chartDiv.style.height = chartHeight + "px";
+                    chartDiv.style.alignItems = "flex-end";
+                    chartDiv.style.justifyContent = "space-around";
+                    chartDiv.style.marginTop = "20px";
                     
                     data.forEach(item => {
                         // 创建柱子
-                        const bar = document.createElement('div');
+                        const bar = document.createElement("div");
                         const height = (item.sales / maxSales) * chartHeight;
                         
-                        bar.style.width = '40px';
-                        bar.style.height = height + 'px';
-                        bar.style.backgroundColor = '#409EFF';
-                        bar.style.marginRight = '10px';
-                        bar.style.position = 'relative';
+                        bar.style.width = "40px";
+                        bar.style.height = height + "px";
+                        bar.style.backgroundColor = "#409EFF";
+                        bar.style.marginRight = "10px";
+                        bar.style.position = "relative";
                         
                         // 创建标签
-                        const label = document.createElement('div');
+                        const label = document.createElement("div");
                         label.textContent = item.month;
-                        label.style.position = 'absolute';
-                        label.style.bottom = '-25px';
-                        label.style.width = '100%';
-                        label.style.textAlign = 'center';
+                        label.style.position = "absolute";
+                        label.style.bottom = "-25px";
+                        label.style.width = "100%";
+                        label.style.textAlign = "center";
                         
                         // 创建数值标签
-                        const value = document.createElement('div');
+                        const value = document.createElement("div");
                         value.textContent = item.sales;
-                        value.style.position = 'absolute';
-                        value.style.top = '-25px';
-                        value.style.width = '100%';
-                        value.style.textAlign = 'center';
+                        value.style.position = "absolute";
+                        value.style.top = "-25px";
+                        value.style.width = "100%";
+                        value.style.textAlign = "center";
                         
                         bar.appendChild(label);
                         bar.appendChild(value);
@@ -141,17 +141,17 @@ function testReport() {
                 
                 // 在容器挂载后执行
                 setTimeout(createChart, 100);
-            </script>
+            <\/script>
         </div>
-        `;
+        `
         
-        loading.value = false;
+        loading.value = false
         
         // 等待 DOM 更新后执行脚本
         nextTick(() => {
-            renderReport();
-        });
-    }, 1500);
+            renderReport()
+        })
+    }, 1500)
 }
 
 function renderReport() {
@@ -253,4 +253,4 @@ button {
     box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 </style>
-  
+
