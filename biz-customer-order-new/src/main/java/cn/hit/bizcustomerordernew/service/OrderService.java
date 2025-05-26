@@ -90,6 +90,7 @@ public class OrderService {
             }
 
             OrderResponse dto = new OrderResponse();
+            dto.setCreatedAt(order.getCreatedAt());
             dto.setId(order.getId());
             dto.setIsPaid(order.getIsPaid());
             dto.setTotalPrice(order.getTotalPrice());
@@ -118,6 +119,7 @@ public class OrderService {
         }
 
         OrderResponse dto = new OrderResponse();
+        dto.setCreatedAt(order.getCreatedAt());
         dto.setId(order.getId());
         dto.setIsPaid(order.getIsPaid());
         dto.setTotalPrice(order.getTotalPrice());
