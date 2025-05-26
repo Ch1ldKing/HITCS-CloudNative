@@ -6,29 +6,62 @@
     </div>
 
     <!-- 菜品列表 -->
-    <el-table :data="dishes" style="width: 100%" v-loading="loading">
+    <el-table 
+      :data="dishes" 
+      style="width: 100%" 
+      v-loading="loading"
+      @row-click="handleRowClick"
+    >
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="title" label="菜品名称" />
-      <el-table-column prop="price" label="价格" width="120">
+      <el-table-column prop="daily_price" label="价格" width="120">
         <template #default="scope">
-          ¥{{ scope.row.price?.toFixed(2) }}
+          ¥{{ scope.row.daily_price?.toFixed(2) }}
         </template>
       </el-table-column>
-      <el-table-column prop="category" label="分类" width="120" />
-      <el-table-column prop="status" label="状态" width="100">
+      <el-table-column prop="inventory" label="库存" width="100" />
+      <el-table-column prop="created_at" label="创建时间" width="180">
         <template #default="scope">
-          <el-tag :type="scope.row.status === 'active' ? 'success' : 'info'">
-            {{ scope.row.status === 'active' ? '上架' : '下架' }}
-          </el-tag>
+          {{ new Date(scope.row.created_at).toLocaleString() }}
         </template>
       </el-table-column>
       <el-table-column label="操作" width="200">
         <template #default="scope">
-          <el-button type="primary" link @click="handleEdit(scope.row)">编辑</el-button>
-          <el-button type="danger" link @click="handleDelete(scope.row)">删除</el-button>
+          <el-button type="primary" link @click.stop="handleEdit(scope.row)">编辑</el-button>
+          <el-button type="danger" link @click.stop="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 菜品详情对话框 -->
+    <el-dialog
+      v-model="detailDialogVisible"
+      title="菜品详情"
+      width="500px"
+    >
+      <div v-if="currentDish" class="dish-detail">
+        <div class="detail-item">
+          <span class="label">菜品名称：</span>
+          <span>{{ currentDish.title }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">价格：</span>
+          <span>¥{{ currentDish.daily_price?.toFixed(2) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">库存：</span>
+          <span>{{ currentDish.inventory }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">创建时间：</span>
+          <span>{{ new Date(currentDish.created_at).toLocaleString() }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">更新时间：</span>
+          <span>{{ new Date(currentDish.updated_at).toLocaleString() }}</span>
+        </div>
+      </div>
+    </el-dialog>
 
     <!-- 添加/编辑菜品对话框 -->
     <el-dialog
@@ -41,25 +74,10 @@
           <el-input v-model="dishForm.title" />
         </el-form-item>
         <el-form-item label="价格">
-          <el-input-number v-model="dishForm.price" :precision="2" :step="0.1" :min="0" />
+          <el-input-number v-model="dishForm.daily_price" :precision="2" :step="0.1" :min="0" />
         </el-form-item>
-        <el-form-item label="分类">
-          <el-select v-model="dishForm.category">
-            <el-option label="热菜" value="hot" />
-            <el-option label="凉菜" value="cold" />
-            <el-option label="主食" value="staple" />
-            <el-option label="汤类" value="soup" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="描述">
-          <el-input v-model="dishForm.description" type="textarea" :rows="3" />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-switch
-            v-model="dishForm.status"
-            :active-value="'active'"
-            :inactive-value="'inactive'"
-          />
+        <el-form-item label="库存">
+          <el-input-number v-model="dishForm.inventory" :min="0" :step="1" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -75,27 +93,28 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getAllDishes, addDish, deleteDish } from '../../api/admin'
+import { getAllDishes, addDish, deleteDish, updateDish, getDishById } from '../../api/admin'
 
 // 状态变量
 const dishes = ref([])
 const loading = ref(false)
 const dialogVisible = ref(false)
+const detailDialogVisible = ref(false)
 const isEdit = ref(false)
+const currentDish = ref(null)
 const dishForm = ref({
   title: '',
-  price: 0,
-  category: 'hot',
-  description: '',
-  status: 'active'
+  daily_price: 0,
+  inventory: 0
 })
 
 // 获取菜品列表
 const fetchDishes = async () => {
   loading.value = true
   try {
-    const data = await getAllDishes()
-    dishes.value = data
+    const response = await getAllDishes()
+    console.log(response)
+    dishes.value = response // 直接使用返回的数组
   } catch (error) {
     ElMessage.error('获取菜品列表失败')
   } finally {
@@ -108,10 +127,8 @@ const showAddDialog = () => {
   isEdit.value = false
   dishForm.value = {
     title: '',
-    price: 0,
-    category: 'hot',
-    description: '',
-    status: 'active'
+    daily_price: 0,
+    inventory: 0
   }
   dialogVisible.value = true
 }
@@ -143,16 +160,29 @@ const handleDelete = async (row) => {
 const handleSubmit = async () => {
   try {
     if (isEdit.value) {
-      // TODO: 实现编辑功能
+      const response = await updateDish(dishForm.value.id, dishForm.value)
       ElMessage.success('编辑成功')
+      dialogVisible.value = false
+      await fetchDishes()
     } else {
-      await addDish(dishForm.value)
+      const response = await addDish(dishForm.value)
       ElMessage.success('添加成功')
+      dialogVisible.value = false
+      await fetchDishes()
     }
-    dialogVisible.value = false
-    await fetchDishes()
   } catch (error) {
     ElMessage.error(isEdit.value ? '编辑失败' : '添加失败')
+  }
+}
+
+// 处理行点击
+const handleRowClick = async (row) => {
+  try {
+    const response = await getDishById(row.id)
+    currentDish.value = response
+    detailDialogVisible.value = true
+  } catch (error) {
+    ElMessage.error('获取菜品详情失败')
   }
 }
 
@@ -181,5 +211,25 @@ onMounted(() => {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.dish-detail {
+  padding: 20px;
+}
+
+.detail-item {
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+}
+
+.detail-item .label {
+  font-weight: bold;
+  width: 100px;
+  color: #606266;
+}
+
+.detail-item span:not(.label) {
+  color: #303133;
 }
 </style> 

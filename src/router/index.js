@@ -17,7 +17,7 @@ const routes = [
   {
     path: '/',
     component: () => import('../views/Layout.vue'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, permissionLevel: 0 },
     children: [
       {
         path: '',
@@ -54,22 +54,28 @@ const routes = [
         name: 'Recommendations',
         component: () => import('../views/user/Recommend.vue'),
         meta: { permissionLevel: 0 }
-      },
-      // 管理员路由
+      }
+    ]
+  },
+  {
+    path: '/admin',
+    component: () => import('../views/Layout.vue'),
+    meta: { requiresAuth: true, permissionLevel: 1 },
+    children: [
       {
-        path: 'admin/dishes',
+        path: 'dishes',
         name: 'AdminDishes',
         component: () => import('../views/admin/Dishes.vue'),
         meta: { permissionLevel: 1 }
       },
       {
-        path: 'admin/orders',
+        path: 'orders',
         name: 'AdminOrders',
         component: () => import('../views/admin/Orders.vue'),
         meta: { permissionLevel: 1 }
       },
       {
-        path: 'admin/reviews',
+        path: 'reviews',
         name: 'AdminReviews',
         component: () => import('../views/admin/Reviews.vue'),
         meta: { permissionLevel: 1 }
@@ -88,14 +94,30 @@ router.beforeEach((to, from, next) => {
   const userId = authStore.userId
   const permissionLevel = authStore.permissionLevel
 
-
-  if (to.meta.requiresAuth && !userId) {
-    next('/login')
-  } else if (to.meta.permissionLevel !== undefined && to.meta.permissionLevel !== permissionLevel) {
-    next('/')
-  } else {
+  if (to.path === '/login' || to.path === '/register') {
     next()
+    return
   }
+
+  if (!userId) {
+    next('/login')
+    return
+  }
+
+  // 重点：用 matched 找到第一个有 permissionLevel 的 meta
+  const requiredLevel = to.matched
+    .map(record => record.meta.permissionLevel)
+    .find(level => level !== undefined)
+
+  if (requiredLevel !== undefined && requiredLevel !== permissionLevel) {
+    if (permissionLevel === 1) {
+      next('/admin/dishes')
+    } else {
+      next('/dishes')
+    }
+    return
+  }
+
   next()
 })
 

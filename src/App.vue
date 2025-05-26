@@ -37,7 +37,7 @@ const checkAuth = () => {
     const isAdminRoute = route.path.startsWith('/admin')
     const isUserRoute = route.path.startsWith('/user')
 
-    if (isAdminRoute && permissionLevel !== 2) {
+    if (isAdminRoute && permissionLevel !== 1) {
       ElMessage.error('无权访问管理员页面')
       router.push('/')
       return false

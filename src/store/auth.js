@@ -26,9 +26,9 @@ export const useAuthStore = defineStore('auth', () => {
       
       // 根据权限级别跳转到不同页面
       if (response.permission_level === 2) {
-        router.push('/admin') // 管理员跳转到管理页面
+        await router.push('/admin/dishes') // 管理员跳转到管理页面
       } else {
-        router.push('/user') // 普通用户跳转到用户页面
+        await router.push('/') // 普通用户跳转到菜品页面
       }
       
       return true

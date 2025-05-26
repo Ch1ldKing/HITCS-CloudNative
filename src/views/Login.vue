@@ -66,7 +66,6 @@ const handleLogin = async () => {
         const success = await authStore.loginUser(loginForm.username, loginForm.password)
         if (success) {
           ElMessage.success('登录成功')
-          router.push('/')
         } else {
           ElMessage.error('登录失败，请检查用户名和密码')
         }

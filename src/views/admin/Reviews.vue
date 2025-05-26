@@ -2,21 +2,41 @@
   <div class="reviews-management">
     <div class="page-header">
       <h2>评价管理</h2>
-      <div class="header-operations">
-        <el-select v-model="statusFilter" placeholder="评价状态" @change="handleSearch">
-          <el-option label="全部" value="" />
-          <el-option label="待审核" value="pending" />
-          <el-option label="已通过" value="approved" />
-          <el-option label="已拒绝" value="rejected" />
-        </el-select>
+      <div class="view-switch">
+        <el-radio-group v-model="currentView" @change="handleViewChange">
+          <el-radio-button label="all">所有评价</el-radio-button>
+          <el-radio-button label="dish">按菜品查看</el-radio-button>
+        </el-radio-group>
       </div>
     </div>
 
+    <!-- 按菜品查看评价 -->
+    <template v-if="currentView === 'dish'">
+      <div class="dishes-grid">
+        <el-card 
+          v-for="dish in dishes" 
+          :key="dish.id" 
+          class="dish-card"
+          @click="handleDishClick(dish)"
+        >
+          <div class="dish-info">
+            <h3>{{ dish.title }}</h3>
+            <p class="price">¥{{ dish.daily_price?.toFixed(2) }}</p>
+          </div>
+        </el-card>
+      </div>
+    </template>
+
     <!-- 评价列表 -->
-    <el-table :data="filteredReviews" style="width: 100%" v-loading="loading">
+    <el-table 
+      :data="reviews" 
+      style="width: 100%" 
+      v-loading="loading"
+      @row-click="handleRowClick"
+    >
       <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="dish_title" label="菜品" />
-      <el-table-column prop="rating" label="评分" width="120">
+      <el-table-column prop="order_entry_id" label="订单项ID" width="100" />
+      <el-table-column prop="rating" label="评分" width="100">
         <template #default="scope">
           <el-rate
             v-model="scope.row.rating"
@@ -26,58 +46,33 @@
           />
         </template>
       </el-table-column>
-      <el-table-column prop="comment" label="评价内容" show-overflow-tooltip />
-      <el-table-column prop="created_at" label="评价时间" width="180">
+      <el-table-column prop="comment" label="评价内容" />
+      <el-table-column prop="created_at" label="创建时间" width="180">
         <template #default="scope">
-          {{ formatDate(scope.row.created_at) }}
+          {{ new Date(scope.row.created_at).toLocaleString() }}
         </template>
       </el-table-column>
-      <el-table-column prop="status" label="状态" width="100">
+      <el-table-column label="操作" width="120">
         <template #default="scope">
-          <el-tag :type="getStatusType(scope.row.status)">
-            {{ getStatusText(scope.row.status) }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="200">
-        <template #default="scope">
-          <el-button
-            v-if="scope.row.status === 'pending'"
-            type="success"
-            link
-            @click="handleApprove(scope.row)"
-          >
-            通过
-          </el-button>
-          <el-button
-            v-if="scope.row.status === 'pending'"
-            type="danger"
-            link
-            @click="handleReject(scope.row)"
-          >
-            拒绝
-          </el-button>
-          <el-button
-            type="primary"
-            link
-            @click="showReviewDetail(scope.row)"
-          >
-            详情
-          </el-button>
+          <el-button type="danger" link @click.stop="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <!-- 评价详情对话框 -->
     <el-dialog
-      v-model="reviewDetailVisible"
+      v-model="detailDialogVisible"
       title="评价详情"
       width="500px"
     >
       <div v-if="currentReview" class="review-detail">
         <div class="detail-item">
-          <span class="label">菜品：</span>
-          <span>{{ currentReview.dish_title }}</span>
+          <span class="label">评价ID：</span>
+          <span>{{ currentReview.id }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">订单项ID：</span>
+          <span>{{ currentReview.order_entry_id }}</span>
         </div>
         <div class="detail-item">
           <span class="label">评分：</span>
@@ -90,17 +85,15 @@
         </div>
         <div class="detail-item">
           <span class="label">评价内容：</span>
-          <div class="comment-content">{{ currentReview.comment }}</div>
+          <span>{{ currentReview.comment }}</span>
         </div>
         <div class="detail-item">
-          <span class="label">评价时间：</span>
-          <span>{{ formatDate(currentReview.created_at) }}</span>
+          <span class="label">创建时间：</span>
+          <span>{{ new Date(currentReview.created_at).toLocaleString() }}</span>
         </div>
         <div class="detail-item">
-          <span class="label">状态：</span>
-          <el-tag :type="getStatusType(currentReview.status)">
-            {{ getStatusText(currentReview.status) }}
-          </el-tag>
+          <span class="label">更新时间：</span>
+          <span>{{ new Date(currentReview.updated_at).toLocaleString() }}</span>
         </div>
       </div>
     </el-dialog>
@@ -108,23 +101,37 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getPendingReviews, approveReview } from '../../api/admin'
+import { getPendingReviews, deleteReview, getReviewDetail, getDishReviews, getAllDishes } from '../../api/admin'
 
 // 状态变量
 const reviews = ref([])
+const dishes = ref([])
 const loading = ref(false)
-const statusFilter = ref('')
-const reviewDetailVisible = ref(false)
+const detailDialogVisible = ref(false)
 const currentReview = ref(null)
+const currentView = ref('all')
+const selectedDish = ref(null)
+
+// 计算每个菜品的评价数量
+const dishReviewCounts = computed(() => {
+  const counts = {}
+  reviews.value.forEach(review => {
+    if (!counts[review.dish_title]) {
+      counts[review.dish_title] = 0
+    }
+    counts[review.dish_title]++
+  })
+  return counts
+})
 
 // 获取评价列表
 const fetchReviews = async () => {
   loading.value = true
   try {
-    const data = await getPendingReviews()
-    reviews.value = data
+    const response = await getPendingReviews()
+    reviews.value = response
   } catch (error) {
     ElMessage.error('获取评价列表失败')
   } finally {
@@ -132,87 +139,80 @@ const fetchReviews = async () => {
   }
 }
 
-// 过滤评价
-const filteredReviews = computed(() => {
-  if (!statusFilter.value) return reviews.value
-  return reviews.value.filter(review => 
-    review.status === statusFilter.value
-  )
-})
-
-// 显示评价详情
-const showReviewDetail = (review) => {
-  currentReview.value = review
-  reviewDetailVisible.value = true
+// 获取菜品列表
+const fetchDishes = async () => {
+  loading.value = true
+  try {
+    const [dishesResponse, reviewsResponse] = await Promise.all([
+      getAllDishes(),
+      getPendingReviews()
+    ])
+    dishes.value = dishesResponse
+    reviews.value = reviewsResponse
+  } catch (error) {
+    ElMessage.error('获取数据失败')
+  } finally {
+    loading.value = false
+  }
 }
 
-// 处理通过评价
-const handleApprove = async (review) => {
+// 获取菜品评价
+const fetchDishReviews = async (dishId) => {
+  loading.value = true
   try {
-    await ElMessageBox.confirm('确定要通过这条评价吗？', '提示', {
+    const response = await getDishReviews(dishId)
+    reviews.value = response
+  } catch (error) {
+    ElMessage.error('获取菜品评价失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 处理视图切换
+const handleViewChange = (view) => {
+  if (view === 'dish') {
+    fetchDishes()
+  } else {
+    fetchReviews()
+  }
+}
+
+// 处理菜品点击
+const handleDishClick = async (dish) => {
+  selectedDish.value = dish
+  await fetchDishReviews(dish.id)
+}
+
+// 处理行点击
+const handleRowClick = async (row) => {
+  try {
+    const response = await getReviewDetail(row.id)
+    currentReview.value = response
+    detailDialogVisible.value = true
+  } catch (error) {
+    ElMessage.error('获取评价详情失败')
+  }
+}
+
+// 处理删除
+const handleDelete = async (row) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这条评价吗？', '提示', {
       type: 'warning'
     })
-    await approveReview(review.id)
-    ElMessage.success('评价已通过')
-    await fetchReviews()
+    await deleteReview(row.id)
+    ElMessage.success('删除成功')
+    if (selectedDish.value) {
+      await fetchDishReviews(selectedDish.value.id)
+    } else {
+      await fetchReviews()
+    }
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('操作失败')
+      ElMessage.error('删除失败')
     }
   }
-}
-
-// 处理拒绝评价
-const handleReject = async (review) => {
-  try {
-    await ElMessageBox.confirm('确定要拒绝这条评价吗？', '提示', {
-      type: 'warning'
-    })
-    // TODO: 实现拒绝评价的API调用
-    ElMessage.success('评价已拒绝')
-    await fetchReviews()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
-  }
-}
-
-// 搜索处理
-const handleSearch = () => {
-  // 搜索逻辑已通过计算属性实现
-}
-
-// 格式化日期
-const formatDate = (date) => {
-  if (!date) return ''
-  return new Date(date).toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
-
-// 获取状态类型
-const getStatusType = (status) => {
-  const types = {
-    'pending': 'warning',
-    'approved': 'success',
-    'rejected': 'danger'
-  }
-  return types[status] || 'info'
-}
-
-// 获取状态文本
-const getStatusText = (status) => {
-  const texts = {
-    'pending': '待审核',
-    'approved': '已通过',
-    'rejected': '已拒绝'
-  }
-  return texts[status] || status
 }
 
 onMounted(() => {
@@ -236,9 +236,46 @@ onMounted(() => {
   margin: 0;
 }
 
-.header-operations {
-  display: flex;
-  gap: 10px;
+.view-switch {
+  margin-left: 20px;
+}
+
+.dishes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.dish-card {
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.dish-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 2px 12px 0 rgba(0,0,0,0.1);
+}
+
+.dish-info {
+  text-align: center;
+}
+
+.dish-info h3 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+}
+
+.dish-info .price {
+  color: #f56c6c;
+  font-size: 18px;
+  margin: 5px 0;
+}
+
+.dish-info .reviews-count {
+  color: #909399;
+  font-size: 14px;
+  margin: 5px 0;
 }
 
 .review-detail {
@@ -248,18 +285,16 @@ onMounted(() => {
 .detail-item {
   margin-bottom: 15px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .detail-item .label {
   font-weight: bold;
-  margin-right: 10px;
-  min-width: 80px;
+  width: 100px;
+  color: #606266;
 }
 
-.comment-content {
-  flex: 1;
-  white-space: pre-wrap;
-  line-height: 1.5;
+.detail-item span:not(.label) {
+  color: #303133;
 }
 </style> 
