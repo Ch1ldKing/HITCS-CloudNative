@@ -54,7 +54,7 @@
             </el-icon>
             <span>评价管理</span>
           </el-menu-item>
-          <el-menu-item index="/generate">
+          <el-menu-item index="/admin/generate">
             <el-icon>
               <ChatDotRound />
             </el-icon>
