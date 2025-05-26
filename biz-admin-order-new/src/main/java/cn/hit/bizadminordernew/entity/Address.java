@@ -2,6 +2,8 @@ package cn.hit.bizadminordernew.entity;
 
 import lombok.Data;
 
+import java.util.Date;
+
 // -- 地址表
 // CREATE TABLE addresses (
 //                            id SERIAL PRIMARY KEY,
@@ -20,6 +22,6 @@ public class Address {
 	private String recipientName;
 	private String phone;
 	private String detailedAddress;
-	private String createdAt;
-	private String updatedAt;
+	private Date createdAt;
+	private Date updatedAt;
 }

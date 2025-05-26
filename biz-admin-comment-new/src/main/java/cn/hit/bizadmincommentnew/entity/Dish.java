@@ -2,6 +2,8 @@ package cn.hit.bizadmincommentnew.entity;
 
 import lombok.Data;
 
+import java.util.Date;
+
 // -- 菜品表
 // CREATE TABLE dishes (
 //                         id SERIAL PRIMARY KEY,
@@ -18,6 +20,6 @@ public class Dish {
 	private String title;
 	private int dailyPrice;
 	private long inventory;
-	private String createdAt;
-	private String updatedAt;
+	private Date createdAt;
+	private Date updatedAt;
 }

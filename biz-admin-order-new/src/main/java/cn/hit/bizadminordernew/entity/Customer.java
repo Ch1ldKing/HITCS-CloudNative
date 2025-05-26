@@ -2,6 +2,8 @@ package cn.hit.bizadminordernew.entity;
 
 import lombok.Data;
 
+import java.util.Date;
+
 // -- 顾客表
 // CREATE TABLE customers (
 //                            id SERIAL PRIMARY KEY,
@@ -14,6 +16,6 @@ import lombok.Data;
 public class Customer {
 	private long id;
 	private long userId;
-	private String createdAt;
-	private String updatedAt;
+	private Date createdAt;
+	private Date updatedAt;
 }

@@ -2,6 +2,8 @@ package cn.hit.bizadminordernew.entity;
 
 import lombok.Data;
 
+import java.util.Date;
+
 // -- 订单表
 // CREATE TABLE orders (
 //                         id SERIAL PRIMARY KEY,
@@ -19,6 +21,6 @@ public class Order {
 	private long addressId;
 	private boolean isPaid;
 	private int totalPrice;
-	private String createdAt;
-	private String updatedAt;
+	private Date createdAt;
+	private Date updatedAt;
 }

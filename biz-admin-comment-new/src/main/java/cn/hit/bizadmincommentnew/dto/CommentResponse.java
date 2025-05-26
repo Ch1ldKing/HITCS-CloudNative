@@ -3,6 +3,8 @@ package cn.hit.bizadmincommentnew.dto;
 import cn.hit.bizadmincommentnew.entity.Dish;
 import lombok.Data;
 
+import java.util.Date;
+
 @Data
 public class CommentResponse {
 	private long id;
@@ -11,6 +13,6 @@ public class CommentResponse {
 	private Dish dish;
 	private int rating;
 	private String comment;
-	private String createdAt;
-	private String updatedAt;
+	private Date createdAt;
+	private Date updatedAt;
 }

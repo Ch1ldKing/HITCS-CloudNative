@@ -2,6 +2,8 @@ package cn.hit.bizadmincommentnew.entity;
 
 import lombok.Data;
 
+import java.util.Date;
+
 // -- 评论表
 // CREATE TABLE reviews (
 //                          id SERIAL PRIMARY KEY,
@@ -18,6 +20,6 @@ public class Comment {
 	private long orderEntryId;
 	private int rating;
 	private String comment;
-	private String createdAt;
-	private String updatedAt;
+	private Date createdAt;
+	private Date updatedAt;
 }

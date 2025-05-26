@@ -4,6 +4,8 @@ import cn.hit.bizadminordernew.entity.Address;
 import cn.hit.bizadminordernew.entity.Customer;
 import lombok.Data;
 
+import java.util.Date;
+
 @Data
 public class OrderResponse {
 	private Long id;
@@ -13,6 +15,6 @@ public class OrderResponse {
 	private Address address;
 	private Boolean isPaid;
 	private Integer totalPrice;
-	private String createdAt;
-	private String updatedAt;
+	private Date createdAt;
+	private Date updatedAt;
 }
