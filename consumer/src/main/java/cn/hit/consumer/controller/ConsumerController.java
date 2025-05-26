@@ -5,6 +5,9 @@ import cn.hit.consumer.client.BizClient;
 import cn.hit.consumer.client.BizCustomerCommentClient;
 import cn.hit.consumer.client.BizCustomerOrderClient;
 import cn.hit.consumer.client.BizCustomerRecommendationClient;
+import cn.hit.consumer.client.BizAdminOrderClient;
+import cn.hit.consumer.client.BizAdminDishClient;
+import cn.hit.consumer.client.BizAdminCommentClient;
 import cn.hit.consumer.client.model.AddressRequest;
 import cn.hit.consumer.client.model.AIRequest;
 import cn.hit.consumer.client.model.CommentRequest;
@@ -13,6 +16,9 @@ import cn.hit.consumer.client.model.Dish;
 import cn.hit.consumer.client.model.OrderRequest;
 import cn.hit.consumer.client.model.OrderResponse;
 import cn.hit.consumer.client.model.Address;
+import cn.hit.consumer.client.model.Comment;
+import cn.hit.consumer.client.model.DishCreateRequest;
+import cn.hit.consumer.client.model.DishUpdateRequest;
 
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -49,6 +55,15 @@ public class ConsumerController {
 
     @Resource
     private BizCustomerRecommendationClient bizCustomerRecommendationClient;
+    
+    @Resource
+    private BizAdminOrderClient bizAdminOrderClient;
+    
+    @Resource
+    private BizAdminDishClient bizAdminDishClient;
+    
+    @Resource
+    private BizAdminCommentClient bizAdminCommentClient;
 
     @Autowired
     private LoadBalancerClient loadBalancerClient;
@@ -155,5 +170,107 @@ public class ConsumerController {
     @PostMapping("/recommendations")
     public List<Dish> getRecommendations(@RequestBody AIRequest aiRequest) {
         return bizCustomerRecommendationClient.fetchJson(aiRequest);
+    }
+    
+    // =================== 管理员订单相关接口 ===================
+    
+    /**
+     * 获取订单详情
+     */
+    @GetMapping("/admin/order/{id}")
+    public OrderResponse getAdminOrderDetails(@PathVariable Long id) {
+        return bizAdminOrderClient.getOrderDetails(id);
+    }
+    
+    /**
+     * 获取所有订单
+     */
+    @GetMapping("/admin/order/all")
+    public List<OrderResponse> getAllAdminOrders() {
+        return bizAdminOrderClient.getAllOrders();
+    }
+    
+    /**
+     * 支付订单
+     */
+    @PutMapping("/admin/order/pay/{id}")
+    public Boolean payAdminOrder(@PathVariable Long id) {
+        return bizAdminOrderClient.payOrder(id);
+    }
+    
+    // =================== 管理员菜品相关接口 ===================
+    
+    /**
+     * 添加菜品
+     */
+    @PostMapping("/admin/dish/add")
+    public void addAdminDish(@RequestBody DishCreateRequest dish) {
+        bizAdminDishClient.addDish(dish);
+    }
+    
+    /**
+     * 获取菜品详情
+     */
+    @GetMapping("/admin/dish/{id}")
+    public Dish getAdminDish(@PathVariable long id) {
+        return bizAdminDishClient.getDish(id);
+    }
+    
+    /**
+     * 获取所有菜品
+     */
+    @GetMapping("/admin/dish/all")
+    public List<Dish> getAllAdminDishes() {
+        return bizAdminDishClient.getAllDishes();
+    }
+    
+    /**
+     * 删除菜品
+     */
+    @DeleteMapping("/admin/dish/{id}")
+    public Boolean deleteAdminDish(@PathVariable long id) {
+        return bizAdminDishClient.deleteDish(id);
+    }
+    
+    /**
+     * 更新菜品
+     */
+    @PutMapping("/admin/dish/{id}")
+    public void updateAdminDish(@RequestBody DishUpdateRequest dish) {
+        bizAdminDishClient.updateDish(dish);
+    }
+    
+    // =================== 管理员评论相关接口 ===================
+    
+    /**
+     * 获取评论详情
+     */
+    @GetMapping("/admin/comment/{id}")
+    public Comment getAdminCommentById(@PathVariable Long id) {
+        return bizAdminCommentClient.getCommentById(id);
+    }
+    
+    /**
+     * 获取所有评论
+     */
+    @GetMapping("/admin/comment/all")
+    public List<Comment> getAllAdminComments() {
+        return bizAdminCommentClient.getAllComments();
+    }
+    
+    /**
+     * 删除评论
+     */
+    @DeleteMapping("/admin/comment/{id}")
+    public void deleteAdminCommentById(@PathVariable Long id) {
+        bizAdminCommentClient.deleteCommentById(id);
+    }
+    
+    /**
+     * 获取菜品评论
+     */
+    @GetMapping("/admin/comment/dish/{dishId}")
+    public List<Comment> getAdminCommentByDishId(@PathVariable Long dishId) {
+        return bizAdminCommentClient.getCommentByDishId(dishId);
     }
 }
