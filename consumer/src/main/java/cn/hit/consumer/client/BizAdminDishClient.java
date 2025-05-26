@@ -31,4 +31,4 @@ public interface BizAdminDishClient {
     
     @PutMapping("/admin/dish/{id}")
     void updateDish(@RequestBody DishUpdateRequest dish);
-} 
+}
