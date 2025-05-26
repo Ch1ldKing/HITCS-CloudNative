@@ -2,9 +2,11 @@ package cn.hit.bizadminordernew.dto;
 
 import cn.hit.bizadminordernew.entity.Address;
 import cn.hit.bizadminordernew.entity.Customer;
+import cn.hit.bizadminordernew.entity.OrderEntry;
 import lombok.Data;
 
 import java.util.Date;
+import java.util.List;
 
 @Data
 public class OrderResponse {
@@ -17,4 +19,5 @@ public class OrderResponse {
 	private Integer totalPrice;
 	private Date createdAt;
 	private Date updatedAt;
+	private List<OrderEntry> items;
 }

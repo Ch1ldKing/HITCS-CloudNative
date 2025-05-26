@@ -10,6 +10,7 @@ import cn.hit.bizadminordernew.dto.OrderResponse;
 import cn.hit.bizadminordernew.entity.Address;
 import cn.hit.bizadminordernew.entity.Customer;
 import cn.hit.bizadminordernew.entity.Order;
+import cn.hit.bizadminordernew.entity.OrderEntry;
 import cn.hit.bizadminordernew.mapper.AdminOrderMapper;
 
 @Service
@@ -26,6 +27,7 @@ public class AdminOrderService {
 
 		Address address = mapper.getAddressById(order.getAddressId());
 		Customer customer = mapper.getCustomerById(order.getCustomerId());
+		List<OrderEntry> entries = mapper.getOrderEntriesByOrderId(order.getId());
 		
 		resp.setId(order.getId());
 		resp.setAddressId(order.getAddressId());
@@ -36,6 +38,7 @@ public class AdminOrderService {
 		resp.setUpdatedAt(order.getUpdatedAt());
 		resp.setAddress(address);
 		resp.setCustomer(customer);
+		resp.setItems(entries);
 		return resp;
 	}
 
@@ -45,6 +48,8 @@ public class AdminOrderService {
 			OrderResponse resp = new OrderResponse();
 			Address address = mapper.getAddressById(order.getAddressId());
 			Customer customer = mapper.getCustomerById(order.getCustomerId());
+			List<OrderEntry> entries = mapper.getOrderEntriesByOrderId(order.getId());
+
 			resp.setId(order.getId());
 			resp.setAddressId(order.getAddressId());
 			resp.setCustomerId(order.getCustomerId());
@@ -54,6 +59,7 @@ public class AdminOrderService {
 			resp.setUpdatedAt(order.getUpdatedAt());
 			resp.setAddress(address);
 			resp.setCustomer(customer);
+			resp.setItems(entries);
 			return resp;
 		}).collect(Collectors.toList());
 	}

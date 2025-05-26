@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,7 +36,7 @@ public class AdminOrderController {
 		return ResponseEntity.ok(orderResponses);
 	}
 
-	@PutMapping("/pay/{id}")
+	@PostMapping("/pay/{id}")
 	ResponseEntity<?> payOrder(@PathVariable Long id) {
 		Boolean paymentResult = service.payOrder(id);
 		if (paymentResult == null) {

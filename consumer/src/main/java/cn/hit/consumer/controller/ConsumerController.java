@@ -193,7 +193,7 @@ public class ConsumerController {
     /**
      * 支付订单
      */
-    @PutMapping("/admin/order/pay/{id}")
+    @PostMapping("/admin/order/pay/{id}")
     public Boolean payAdminOrder(@PathVariable Long id) {
         return bizAdminOrderClient.payOrder(id);
     }
