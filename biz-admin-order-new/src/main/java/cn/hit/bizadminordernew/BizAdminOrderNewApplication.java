@@ -1,4 +1,4 @@
-package cn.hit.biz_admin_order_new;
+package cn.hit.bizadminordernew;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
