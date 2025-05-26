@@ -79,6 +79,12 @@ const routes = [
         name: 'AdminReviews',
         component: () => import('../views/admin/Reviews.vue'),
         meta: { permissionLevel: 1 }
+      },
+      {
+        path: 'generate',
+        name: 'Generate',
+        component: () => import('../views/user/Generate.vue'),
+        meta: { permissionLevel: 0 }
       }
     ]
   }

@@ -22,3 +22,9 @@
   <el-icon><ChatDotRound /></el-icon>
   <span>我的评价</span>
 </el-menu-item> 
+<el-menu-item index="/user/generate">
+  <el-icon>
+    <ChatDotRound />
+  </el-icon>
+  <span>生成报表</span>
+</el-menu-item>

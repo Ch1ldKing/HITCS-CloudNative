@@ -1,52 +1,69 @@
 <template>
   <el-container class="layout-container">
     <el-aside width="200px">
-      <el-menu
-        :router="true"
-        :default-active="route.path"
-        class="el-menu-vertical"
-      >
+      <el-menu :router="true" :default-active="route.path" class="el-menu-vertical">
         <template v-if="permissionLevel === 0">
           <el-menu-item index="/">
-            <el-icon><HomeFilled /></el-icon>
+            <el-icon>
+              <HomeFilled />
+            </el-icon>
             <span>首页</span>
           </el-menu-item>
           <el-menu-item index="/dishes">
-            <el-icon><Food /></el-icon>
+            <el-icon>
+              <Food />
+            </el-icon>
             <span>菜品浏览</span>
           </el-menu-item>
           <el-menu-item index="/orders">
-            <el-icon><List /></el-icon>
+            <el-icon>
+              <List />
+            </el-icon>
             <span>我的订单</span>
           </el-menu-item>
           <el-menu-item index="/addresses">
-            <el-icon><Location /></el-icon>
+            <el-icon>
+              <Location />
+            </el-icon>
             <span>收货地址</span>
           </el-menu-item>
           <el-menu-item index="/recommendations">
-            <el-icon><Food /></el-icon>
+            <el-icon>
+              <Food />
+            </el-icon>
             <span>推荐</span>
           </el-menu-item>
-
+          <el-menu-item index="/generate">
+            <el-icon>
+              <ChatDotRound />
+            </el-icon>
+            <span>AI 报表生成器</span>
+          </el-menu-item>
         </template>
-        
+
         <template v-else>
           <el-menu-item index="/admin/dishes">
-            <el-icon><Food /></el-icon>
+            <el-icon>
+              <Food />
+            </el-icon>
             <span>菜品管理</span>
           </el-menu-item>
           <el-menu-item index="/admin/orders">
-            <el-icon><List /></el-icon>
+            <el-icon>
+              <List />
+            </el-icon>
             <span>订单管理</span>
           </el-menu-item>
           <el-menu-item index="/admin/reviews">
-            <el-icon><ChatDotRound /></el-icon>
+            <el-icon>
+              <ChatDotRound />
+            </el-icon>
             <span>评价管理</span>
           </el-menu-item>
         </template>
       </el-menu>
     </el-aside>
-    
+
     <el-container>
       <el-header>
         <div class="header-content">
@@ -54,7 +71,9 @@
           <el-dropdown @command="handleCommand">
             <span class="user-dropdown">
               {{ "用户选项" }}
-              <el-icon><ArrowDown /></el-icon>
+              <el-icon>
+                <ArrowDown />
+              </el-icon>
             </span>
             <template #dropdown>
               <el-dropdown-menu>
@@ -64,7 +83,7 @@
           </el-dropdown>
         </div>
       </el-header>
-      
+
       <el-main>
         <router-view v-slot="{ Component }">
           <transition name="fade" mode="out-in">
