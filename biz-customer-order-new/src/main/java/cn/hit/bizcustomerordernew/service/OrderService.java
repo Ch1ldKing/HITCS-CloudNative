@@ -79,7 +79,7 @@ public class OrderService {
             List<OrderEntry> entries = orderEntryMapper.findByOrderId(order.getId());
 
             List<OrderEntryResponse> items = new ArrayList<>();
-            
+
             for (OrderEntry entry : entries) {
                 OrderEntryResponse item = new OrderEntryResponse();
                 item.setOrderEntryId(entry.getId());
