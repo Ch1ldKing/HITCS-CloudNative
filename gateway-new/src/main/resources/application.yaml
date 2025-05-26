@@ -2,10 +2,10 @@ logging:
   level:
     root: info
     cn:
-      hit: debug
+      hit: info
     com:
       alibaba: info
     org:
       springframework:
         cloud:
-          gateway: debug
+          gateway: info
