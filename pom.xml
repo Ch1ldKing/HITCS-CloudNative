@@ -39,6 +39,9 @@
         <module>biz-customer-recommendation-new</module>
         <module>gateway-new</module>
         <module>mcp</module>
+        <module>biz-admin-comment-new</module>
+        <module>biz-admin-dish-new</module>
+        <module>biz-admin-order-new</module>
     </modules>
 
 
