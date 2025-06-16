@@ -228,8 +228,8 @@ public class ConsumerController {
      * 删除菜品
      */
     @DeleteMapping("/admin/dish/{id}")
-    public Boolean deleteAdminDish(@PathVariable long id) {
-        return bizAdminDishClient.deleteDish(id);
+    public void deleteAdminDish(@PathVariable long id) {
+        bizAdminDishClient.deleteDish(id);
     }
     
     /**
