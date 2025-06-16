@@ -5,6 +5,7 @@ import cn.hit.bizadminordernew.entity.Customer;
 import lombok.Data;
 
 import java.util.Date;
+import java.util.List;
 
 @Data
 public class OrderResponse {
@@ -17,4 +18,5 @@ public class OrderResponse {
 	private Integer totalPrice;
 	private Date createdAt;
 	private Date updatedAt;
+	private List<OrderEntryResponse> items;
 }

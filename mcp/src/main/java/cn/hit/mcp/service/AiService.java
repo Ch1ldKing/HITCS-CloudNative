@@ -1,5 +1,7 @@
 package cn.hit.mcp.service;
 
+import cn.hit.mcp.client.BizAdminDishClient;
+import cn.hit.mcp.client.BizAdminOrderClient;
 import cn.hit.mcp.client.BizCustomerOrderClient;
 import jakarta.annotation.Resource;
 import org.springframework.ai.tool.annotation.Tool;
@@ -11,12 +13,18 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class AiService {
 
     @Resource
-    private BizCustomerOrderClient bizCustomerOrderClient;
+    private BizAdminDishClient bizAdminDishClient;
 
-    @Tool(description = "根据用户的id查询其吃过的菜品，返回用户的菜单列表，可根据此推荐菜单")
+    @Resource
+    private BizAdminOrderClient bizAdminOrderClient;
+
+    @Tool(description = "查询餐厅所有的菜品及其价格与库存，可生成库存报表，价格报表")
     public String dishSearch() {
-            return bizCustomerOrderClient.getAllDishes().toString();
+            return bizAdminDishClient.getAllDishes().toString();
     }
+
+    @Tool(description = "查询餐厅的全部订单，可生产营业额报表，营业占比报表")
+    public String orderSearch() { return bizAdminOrderClient.getAllOrders().toString(); }
 
 
 }

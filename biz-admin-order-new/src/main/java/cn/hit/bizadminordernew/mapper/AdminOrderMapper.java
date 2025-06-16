@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Update;
 import cn.hit.bizadminordernew.entity.Address;
 import cn.hit.bizadminordernew.entity.Customer;
 import cn.hit.bizadminordernew.entity.Order;
+import cn.hit.bizadminordernew.entity.OrderEntry;
 
 @Mapper
 public interface AdminOrderMapper {
@@ -26,4 +27,13 @@ public interface AdminOrderMapper {
 
 	@Update("UPDATE orders SET is_paid = TRUE WHERE id = #{id}")
 	boolean payOrder(Long id);
+
+	@Select("SELECT * FROM order_entries WHERE order_id = #{orderId}")
+	List<OrderEntry> getOrderEntriesByOrderId(Long orderId);
+
+	@Select("""
+			SELECT title FROM dishes
+			WHERE id = (SELECT dish_id FROM order_entries WHERE id = #{entryId})
+			""")
+	String getDishTitleByEntryId(Long entryId);
 }
