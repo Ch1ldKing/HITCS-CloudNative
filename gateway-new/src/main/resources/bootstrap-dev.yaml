@@ -27,7 +27,7 @@ spring:
           filters:
             - StripPrefix=1
           predicates:
-            - Method=GET,POST
+            - Method=GET,POST，PUT
             - Path=/consumer/**
 
         - id: mcp

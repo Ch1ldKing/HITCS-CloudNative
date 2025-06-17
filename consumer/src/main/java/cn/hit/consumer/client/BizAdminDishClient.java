@@ -34,7 +34,7 @@ public interface BizAdminDishClient {
     @PostMapping("/admin/dish")
     void updateDish(@RequestBody DishUpdateRequest dish);
 
-    @GetMapping("/admin/dish/descriptions")
+    @GetMapping("/admin/descriptions")
     ResponseEntity<List<DishDescriptionDTO>> getAllDescriptions();
 
     @GetMapping("/admin/descriptions/{id}")
