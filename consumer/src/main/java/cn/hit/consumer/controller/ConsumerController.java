@@ -8,17 +8,7 @@ import cn.hit.consumer.client.BizCustomerRecommendationClient;
 import cn.hit.consumer.client.BizAdminOrderClient;
 import cn.hit.consumer.client.BizAdminDishClient;
 import cn.hit.consumer.client.BizAdminCommentClient;
-import cn.hit.consumer.client.model.AddressRequest;
-import cn.hit.consumer.client.model.AIRequest;
-import cn.hit.consumer.client.model.CommentRequest;
-import cn.hit.consumer.client.model.CommentResponse;
-import cn.hit.consumer.client.model.Dish;
-import cn.hit.consumer.client.model.OrderRequest;
-import cn.hit.consumer.client.model.OrderResponse;
-import cn.hit.consumer.client.model.Address;
-import cn.hit.consumer.client.model.Comment;
-import cn.hit.consumer.client.model.DishCreateRequest;
-import cn.hit.consumer.client.model.DishUpdateRequest;
+import cn.hit.consumer.client.model.*;
 
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
@@ -273,4 +264,32 @@ public class ConsumerController {
     public List<Comment> getAdminCommentByDishId(@PathVariable Long dishId) {
         return bizAdminCommentClient.getCommentByDishId(dishId);
     }
+
+    /**
+     * 获取菜品描述列表
+     */
+    @GetMapping("/admin/descriptions")
+    public ResponseEntity<List<DishDescriptionDTO>> getAllDescriptions() {
+        return bizAdminDishClient.getAllDescriptions();
+    }
+
+    /**
+     * 获取菜品描述详情
+     */
+    @GetMapping("/admin/descriptions/{id}")
+    public ResponseEntity<DishDescriptionDTO> getDescriptionById(@PathVariable Long id) {
+        return bizAdminDishClient.getDescriptionById(id);
+    }
+
+    /**
+     * 更新菜品描述
+     */
+
+    @PutMapping("/admin/descriptions/{id}")
+    public ResponseEntity<DishDescriptionDTO> updateDescription(
+            @PathVariable Long id,
+            @RequestBody DishDescriptionDTO description) {
+        return bizAdminDishClient.updateDescription(id, description);
+    }
+
 }

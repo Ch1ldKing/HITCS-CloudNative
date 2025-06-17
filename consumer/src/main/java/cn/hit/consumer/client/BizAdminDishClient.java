@@ -1,6 +1,7 @@
 package cn.hit.consumer.client;
 
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import cn.hit.consumer.client.model.DishCreateRequest;
 import cn.hit.consumer.client.model.DishUpdateRequest;
 import cn.hit.consumer.client.model.Dish;
+import cn.hit.consumer.client.model.DishDescriptionDTO;
 
 import java.util.List;
 
@@ -31,4 +33,14 @@ public interface BizAdminDishClient {
     
     @PostMapping("/admin/dish")
     void updateDish(@RequestBody DishUpdateRequest dish);
-}
+
+    @GetMapping("/admin/dish/descriptions")
+    ResponseEntity<List<DishDescriptionDTO>> getAllDescriptions();
+
+    @GetMapping("/admin/descriptions/{id}")
+    ResponseEntity<DishDescriptionDTO> getDescriptionById(@PathVariable Long id);
+
+    @PutMapping("/admin/descriptions/{id}")
+    ResponseEntity<DishDescriptionDTO> updateDescription(@PathVariable Long id, @RequestBody DishDescriptionDTO description);
+
+    }
