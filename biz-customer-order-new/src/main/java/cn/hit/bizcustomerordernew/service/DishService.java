@@ -4,6 +4,7 @@ import cn.hit.bizcustomerordernew.entity.Dish;
 import cn.hit.bizcustomerordernew.mapper.DishMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import cn.hit.bizcustomerordernew.dto.TitleRequest;
 
 import java.util.List;
 
@@ -22,7 +23,8 @@ public class DishService {
         return dishMapper.findById(id);
     }
 
-    public Dish getDishByTitle(String title) {
+    public Dish getDishByTitle(TitleRequest titleRequest) {
+        String title = titleRequest.getTitle();
         return dishMapper.findByTitle(title);
     }
 }

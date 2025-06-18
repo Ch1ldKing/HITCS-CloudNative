@@ -15,6 +15,9 @@ import cn.hit.consumer.client.model.Dish;
 import cn.hit.consumer.client.model.OrderRequest;
 import cn.hit.consumer.client.model.OrderResponse;
 import cn.hit.consumer.client.model.Address;
+import cn.hit.consumer.client.model.TitleRequest;
+
+import javax.swing.border.TitledBorder;
 
 
 @Component
@@ -39,7 +42,7 @@ public interface BizCustomerOrderClient {
 
     // 根据菜名获取菜品
     @GetMapping("/user/dishes/title/{title}")
-    public Dish getDishByTitle(@PathVariable String title);
+    public Dish getDishByTitle(@RequestBody TitleRequest title);
 
     // 用户提交订单
     @PostMapping("/user/orders")

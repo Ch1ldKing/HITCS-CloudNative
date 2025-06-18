@@ -134,7 +134,7 @@ public class ConsumerController {
      * 按菜名获取菜品
      */
     @GetMapping("/dishes/title/{title}")
-    public Dish getAdminDishByTitle(@PathVariable String title) {
+    public Dish getAdminDishByTitle(@RequestBody TitleRequest title) {
         return bizCustomerOrderClient.getDishByTitle(title);
     }
 

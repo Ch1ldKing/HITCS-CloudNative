@@ -1,12 +1,10 @@
 package cn.hit.bizcustomerordernew.controller;
 
+import cn.hit.bizcustomerordernew.dto.TitleRequest;
 import cn.hit.bizcustomerordernew.entity.Dish;
 import cn.hit.bizcustomerordernew.service.DishService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -30,8 +28,8 @@ public class DishController {
     }
 
     // 根据菜名获取菜品
-    @GetMapping("/dishes/title/{title}")
-    public Dish getDishByTitle(@PathVariable String title) {
+    @PostMapping("/dishes/title")
+    public Dish getDishByTitle(@RequestBody TitleRequest title) {
         return dishService.getDishByTitle(title);
     }
 
