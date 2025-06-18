@@ -41,7 +41,7 @@ public interface BizCustomerOrderClient {
     public Dish getDishById(@PathVariable Long id);
 
     // 根据菜名获取菜品
-    @GetMapping("/user/dishes/title/{title}")
+    @GetMapping("/user/dishes/title")
     public Dish getDishByTitle(@RequestBody TitleRequest title);
 
     // 用户提交订单
