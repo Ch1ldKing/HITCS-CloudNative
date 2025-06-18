@@ -29,4 +29,11 @@ public class DishController {
         return dishService.getDishById(id);
     }
 
+    // 根据菜名获取菜品
+    @GetMapping("/dishes/title/{title}")
+    public Dish getDishByTitle(@PathVariable String title) {
+        return dishService.getDishByTitle(title);
+    }
+
+
 }

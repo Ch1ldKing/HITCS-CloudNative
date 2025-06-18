@@ -17,7 +17,12 @@ public class DishService {
         return dishMapper.findAll();
     }
 
+
     public Dish getDishById(Long id) {
         return dishMapper.findById(id);
+    }
+
+    public Dish getDishByTitle(String title) {
+        return dishMapper.findByTitle(title);
     }
 }

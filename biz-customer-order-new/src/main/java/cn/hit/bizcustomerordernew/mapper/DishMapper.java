@@ -16,4 +16,7 @@ public interface DishMapper {
 
     @Select("SELECT * FROM dishes WHERE id = #{id}")
     Dish findById(@Param("id") Long id);
+
+    @Select("SELECT * FROM dishes WHERE title = #{title}")
+    Dish findByTitle(@Param("title") String title);
 }

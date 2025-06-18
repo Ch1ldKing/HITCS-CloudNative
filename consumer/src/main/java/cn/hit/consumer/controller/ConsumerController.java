@@ -128,7 +128,16 @@ public class ConsumerController {
     public Dish getDishById(@PathVariable Long id) {
         return bizCustomerOrderClient.getDishById(id);
     }
-    
+
+
+    /**
+     * 按菜名获取菜品
+     */
+    @GetMapping("/dishes/title/{title}")
+    public Dish getAdminDishByTitle(@PathVariable String title) {
+        return bizCustomerOrderClient.getDishByTitle(title);
+    }
+
     /**
      * 提交订单
      */
@@ -206,7 +215,9 @@ public class ConsumerController {
     public Dish getAdminDish(@PathVariable long id) {
         return bizAdminDishClient.getDish(id);
     }
-    
+
+
+
     /**
      * 获取所有菜品
      */
