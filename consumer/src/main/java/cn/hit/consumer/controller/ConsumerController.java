@@ -171,6 +171,14 @@ public class ConsumerController {
     public List<Dish> getRecommendations(@RequestBody AIRequest aiRequest) {
         return bizCustomerRecommendationClient.fetchJson(aiRequest);
     }
+
+    /**
+     * 获取AI推荐文本
+     */
+    @PostMapping("/recommendations/ask")
+    public RecommendationResponse askQwen(@RequestBody AIRequest aiRequest) throws Exception {
+        return bizCustomerRecommendationClient.askQwen(aiRequest);
+    }
     
     // =================== 管理员订单相关接口 ===================
     
@@ -302,5 +310,6 @@ public class ConsumerController {
             @RequestBody DishDescriptionDTO description) {
         return bizAdminDishClient.updateDescription(id, description);
     }
+
 
 }
