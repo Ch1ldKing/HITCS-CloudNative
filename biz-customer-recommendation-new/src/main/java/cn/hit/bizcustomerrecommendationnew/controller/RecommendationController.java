@@ -3,6 +3,7 @@ package cn.hit.bizcustomerrecommendationnew.controller;
 import cn.hit.bizcustomerrecommendationnew.dto.AIRequest;
 import cn.hit.bizcustomerrecommendationnew.dto.RecommendationRequest;
 import cn.hit.bizcustomerrecommendationnew.entity.Dish;
+import cn.hit.bizcustomerrecommendationnew.dto.RecommendationResponse;
 import cn.hit.bizcustomerrecommendationnew.service.RecommendationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,6 +45,12 @@ public class RecommendationController {
     }
     public String ask(String query) throws Exception {
         return recommendationService.chatWithQwen(query);
+    }
+
+    @PostMapping("/recommendations/ask")
+    public RecommendationResponse askQwen(@RequestBody AIRequest query) throws Exception {
+        return recommendationService.generateTextWithDify(query.getUserPrompt());
+
     }
 
 
