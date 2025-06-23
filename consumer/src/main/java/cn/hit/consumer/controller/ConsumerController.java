@@ -179,6 +179,7 @@ public class ConsumerController {
     public RecommendationResponse askQwen(@RequestBody AIRequest aiRequest) throws Exception {
         return bizCustomerRecommendationClient.askQwen(aiRequest);
     }
+
     
     // =================== 管理员订单相关接口 ===================
     
