@@ -180,7 +180,7 @@ public class ConsumerController {
         return bizCustomerRecommendationClient.askQwen(aiRequest);
     }
 
-    
+
     // =================== 管理员订单相关接口 ===================
     
     /**

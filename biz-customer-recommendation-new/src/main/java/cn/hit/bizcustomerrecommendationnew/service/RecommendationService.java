@@ -92,6 +92,7 @@ public class RecommendationService {
         inputsNode.put("query", prompt);
         requestBody.set("inputs", inputsNode);
 
+
         /* -------- 2. 调用 Dify -------- */
         String rawResponse = client.post("/workflows/run", requestBody.toString());
 
