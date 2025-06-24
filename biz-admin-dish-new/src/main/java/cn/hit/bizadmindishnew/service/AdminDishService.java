@@ -28,7 +28,8 @@ public class AdminDishService {
 		newDish.setTitle(dish.getTitle());
 		newDish.setDailyPrice(dish.getDailyPrice());
 		newDish.setInventory(dish.getInventory());
-		Long newDishId = mapper.insertDishAndGetId(newDish);
+		mapper.insertDishAndGetId(newDish); // 让MyBatis自动回填id
+		Long newDishId = newDish.getId();   // 这里才是真实的主键ID
 
 		DishDescription desc = new DishDescription();
 		desc.setDishId(newDishId); // 必须设置
