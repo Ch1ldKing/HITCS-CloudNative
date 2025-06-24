@@ -2,6 +2,7 @@ package cn.hit.bizadmindishnew.mapper;
 
 import java.util.List;
 
+import cn.hit.bizadmindishnew.entity.DishDescription;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
@@ -36,6 +37,12 @@ public interface AdminDishMapper {
 	@Options(useGeneratedKeys = true, keyProperty = "id")
 	@Insert("INSERT INTO dishes (title, daily_price, inventory) VALUES (#{title}, #{dailyPrice}, #{inventory})")
 	long insertDishAndGetId(Dish dish);
+
+	@Options(useGeneratedKeys = true, keyProperty = "id")
+	@Insert("INSERT INTO dish_descriptions (dish_id, description, flavor, is_vegetarian) " +
+			"VALUES (#{dishId}, NULL, NULL, NULL)")
+	boolean insertDishDescription(DishDescription desc);
+
 
 	@Select("SELECT * FROM dishes WHERE id = #{id}")
 	Dish getDishById(long id);

@@ -1,6 +1,7 @@
 package cn.hit.bizadmindishnew.service;
 import java.util.List;
 
+import cn.hit.bizadmindishnew.entity.DishDescription;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +28,14 @@ public class AdminDishService {
 		newDish.setTitle(dish.getTitle());
 		newDish.setDailyPrice(dish.getDailyPrice());
 		newDish.setInventory(dish.getInventory());
-		return mapper.insertDishAndGetId(newDish);
+		Long newDishId = mapper.insertDishAndGetId(newDish);
+
+		DishDescription desc = new DishDescription();
+		desc.setDishId(newDishId); // 必须设置
+		mapper.insertDishDescription(desc);
+
+		return newDishId;
+
 	}
 
 	public Dish updateDish(DishUpdateRequest dish) {
