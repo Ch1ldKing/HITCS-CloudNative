@@ -1,4 +1,4 @@
-package cn.hit.mcp.client.entity;
+package cn.hit.mcp.client.model;
 
 import lombok.Data;
 

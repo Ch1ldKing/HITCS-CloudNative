@@ -1,13 +1,15 @@
 package cn.hit.mcp.client;
 
+import java.util.List;
 
-import cn.hit.mcp.client.entity.OrderResponse;
+import cn.hit.mcp.client.model.OrderResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 
-import java.util.List;
+
 
 @FeignClient(name = "biz-admin-order-new")
 public interface BizAdminOrderClient {
