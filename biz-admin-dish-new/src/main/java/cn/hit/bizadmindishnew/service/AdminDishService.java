@@ -30,6 +30,7 @@ public class AdminDishService {
 		newDish.setInventory(dish.getInventory());
 		Long newDishId = mapper.insertDishAndGetId(newDish);
 
+
 		DishDescription desc = new DishDescription();
 		desc.setDishId(newDishId); // 必须设置
 		mapper.insertDishDescription(desc);
